@@ -74,25 +74,24 @@ test('calendar failure clears stale dates and keeps requests possible',async()=>
 
 
 
-test('the expanded price list has fixed prices and sends map tasks and three-month support correctly',()=>{
+test('general catalogue contains only one-off services and map tasks still reach the cabinet',()=>{
  assert(products.every(p=>Number.isInteger(p[2])&&p[2]>0));
- assert.equal(products.find(p=>p[0]==='support')[2],35900);
- assert(products.find(p=>p[0]==='support')[3].includes('18 историй'));
- const t=setup();t.run("cart=['map-stories','support'];render();document.getElementById('cart-account').onclick()");
+ assert(!products.some(p=>p[0]==='support'||p[0].startsWith('profile-')));
+ const t=setup(true);t.run("cart=['map-stories'];render();document.getElementById('cart-account').onclick()");
  const draft=JSON.parse(t.saved.get('elimora-order-draft'));
  assert.deepEqual(draft.answers.tasks,['maps']);
- assert(draft.brief.includes('41'));assert(draft.brief.includes('800'));
- assert.deepEqual(draft.answers.services.map(p=>p.price),[5900,35900]);
+ assert.deepEqual(draft.answers.services.map(p=>p.price),[5900]);
 });
 
-
-test('recurring profile plans retain their term, price and map workflow when handed to the cabinet',()=>{
- for(const [id,price,term] of [['profile-start',24900,'3 месяца'],['profile-content',39900,'6 месяцев'],['profile-support',29900,'6 месяцев']]){
-  const t=setup(true);t.run("cart=['"+id+"'];render();document.getElementById('cart-account').onclick()");
-  const draft=JSON.parse(t.saved.get('elimora-order-draft'));
-  assert.deepEqual(draft.answers.tasks,['maps']);
-  assert.equal(draft.answers.services[0].price,price);
-  assert(draft.answers.services[0].name.includes(term));
-  assert(draft.brief.includes(term));
+test('annual services are selectable on their dedicated pages and absent from the general price list',()=>{
+ for(const [slug,plan,price] of [['vedenie-profiley','annual','69 900'],['soprovozhdenie-profiley','support-annual','49 900']]){
+  const page=fs.readFileSync(new URL('../'+slug+'.html',import.meta.url),'utf8');
+  assert(page.includes('data-plan="'+plan+'"'));
+  assert(page.includes('<option value="'+plan+'">'));
+  assert(page.includes(price));
+  assert(page.includes('12 МЕСЯЦЕВ'));
  }
+ const page=fs.readFileSync(new URL('../services.html',import.meta.url),'utf8');
+ assert(!page.includes('data-add="support"'));
+ assert(!page.includes('data-add="profile-'));
 });
