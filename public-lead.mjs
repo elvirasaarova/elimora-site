@@ -59,7 +59,7 @@ if (typeof document !== 'undefined') {
    const values = Object.fromEntries(new FormData(form));
    button.disabled = true; status.textContent = 'Сохраняю заявку…';
    const context = requestContext(form.dataset.source);
-   let brief = values.brief + (context?'\n\n'+context:'');
+   let brief = (values.plan ? 'Интересует тариф: '+(form.querySelector('[name="plan"]')?.selectedOptions[0]?.textContent || values.plan)+'\n\n' : '') + values.brief + (context?'\n\n'+context:'');
    try {
     const payload = {...values, brief, consent:values.consent==='on', source:form.dataset.source};
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(payload))));
@@ -76,3 +76,4 @@ if (typeof document !== 'undefined') {
   });
  }
 }
+

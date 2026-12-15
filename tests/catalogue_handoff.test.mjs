@@ -84,3 +84,15 @@ test('the expanded price list has fixed prices and sends map tasks and three-mon
  assert(draft.brief.includes('41'));assert(draft.brief.includes('800'));
  assert.deepEqual(draft.answers.services.map(p=>p.price),[5900,35900]);
 });
+
+
+test('recurring profile plans retain their term, price and map workflow when handed to the cabinet',()=>{
+ for(const [id,price,term] of [['profile-start',24900,'3 месяца'],['profile-content',39900,'6 месяцев'],['profile-support',29900,'6 месяцев']]){
+  const t=setup(true);t.run("cart=['"+id+"'];render();document.getElementById('cart-account').onclick()");
+  const draft=JSON.parse(t.saved.get('elimora-order-draft'));
+  assert.deepEqual(draft.answers.tasks,['maps']);
+  assert.equal(draft.answers.services[0].price,price);
+  assert(draft.answers.services[0].name.includes(term));
+  assert(draft.brief.includes(term));
+ }
+});

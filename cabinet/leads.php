@@ -17,7 +17,7 @@ function create_public_lead(): never {
     $url=field($d,'url',1000,false);
     if ($url!=='' && (!filter_var($url,FILTER_VALIDATE_URL) || !in_array(strtolower(parse_url($url,PHP_URL_SCHEME)??''),['http','https'],true))) fail('Ссылка должна начинаться с https:// или http://.');
     $source=field($d,'source',30);
-    if (!in_array($source,['home','maps','visual','logos','websites','services'],true)) fail('Обновите страницу и повторите отправку.');
+    if (!in_array($source,['home','maps','visual','logos','websites','services','management','support'],true)) fail('Обновите страницу и повторите отправку.');
     $token=field($d,'request_key',64);
     if (!preg_match('/^[a-f0-9]{32,64}$/D',$token)) fail('Обновите страницу и повторите отправку.');
     $hash=hash('sha256',$token);
@@ -47,3 +47,4 @@ function manage_public_leads(string $action,array $u): never {
     query('UPDATE em_leads SET status=? WHERE id=?',[$state,$id]);
     reply(['ok'=>true]);
 }
+
