@@ -64,3 +64,12 @@ test('admin overview exposes new accounts with no project and new guest enquirie
  const list=render('admin',`clients=[{id:2,name:'<script>',email:'n@example.test',admin_seen:0,projects:0,created_at:'2026-12-17 10:00:00',contact:'WhatsApp 123',comment:'Maps'}];clientList()`);
  assert(list.includes('Новый клиент'));assert(list.includes('Проектов: 0'));assert(list.includes('WhatsApp 123'));assert(list.includes('Maps'));assert(!list.includes('<script>'));
 });
+
+test('notification setup forms expose explicit submit controls and local delivery feedback',async()=>{
+ const html=await render('admin',`(async()=>{selected=null;view='alerts';api=async()=>({configured:false,chat_id:''});bindForm=()=>{};await adminAlerts();return root.innerHTML})()`);
+ for(const id of ['contact-config','alert-config']){
+  const form=html.match(new RegExp('<form id="'+id+'">([\\s\\S]*?)</form>'));
+  assert(form,id);assert(/<button[^>]*type="submit"/.test(form[1]),id+' must be discoverable by bindForm');
+ }
+ assert(html.includes('id="alert-save-result"'));assert(html.includes('id="alert-test-result"'));
+});
