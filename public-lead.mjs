@@ -50,8 +50,9 @@ if (typeof document !== 'undefined') {
   const bytes = crypto.getRandomValues(new Uint8Array(24));
   const key = Array.from(bytes, v=>v.toString(16).padStart(2,'0')).join('');
   let submitted = false;
-  const showContext = () => { const box=form.querySelector('[data-request-context]'); if(box){box.textContent=requestContext(form.dataset.source);box.hidden=!box.textContent;} };
+  const showContext = () => { const box=form.querySelector('[data-request-context]'); if(box){const choice=form.querySelector('[name="choice"]')?.value;box.textContent=[choice?'Вы выбрали: '+choice:'',requestContext(form.dataset.source)].filter(Boolean).join('\n\n');box.hidden=!box.textContent;} };
   showContext();
+  window.addEventListener('hashchange',showContext);
   document.querySelectorAll('a[href="#request"]').forEach(link=>link.addEventListener('click',showContext));
   form.addEventListener('submit', async event => {
    event.preventDefault();

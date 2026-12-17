@@ -5,7 +5,7 @@
  const form=document.querySelector('[data-public-lead]');
  document.querySelectorAll('[data-request-choice],[data-request-service]').forEach(a=>a.addEventListener('click',()=>{
   if(!form)return;const service=form.querySelector('[name="service"]');if(service&&a.dataset.requestService)service.value=a.dataset.requestService;
-  let choice=form.querySelector('[name="choice"]');if(!choice){choice=document.createElement('input');choice.type='hidden';choice.name='choice';form.append(choice)}choice.value=a.dataset.requestChoice||a.closest('article')?.querySelector('h2,h3')?.textContent||'';
+  let choice=form.querySelector('[name="choice"]');if(!choice){choice=document.createElement('input');choice.type='hidden';choice.name='choice';form.append(choice)}const labels={start:'Ведение «Основа» — 24 900 ₽ / 3 месяца',content:'Ведение «Контент» — 39 900 ₽ / 6 месяцев',annual:'Ведение «На год» — 69 900 ₽ / 12 месяцев',support:'Сопровождение «Поддержка» — 29 900 ₽ / 6 месяцев','support-annual':'Сопровождение на год — 49 900 ₽ / 12 месяцев',intensive:'Интенсивное сопровождение — 35 900 ₽ / 3 месяца'};choice.value=labels[a.dataset.requestChoice]||a.dataset.requestChoice||a.closest('article')?.querySelector('h2,h3')?.textContent||'';
   const context=form.querySelector('[data-request-context]');if(context&&choice.value){context.hidden=false;context.textContent='Вы выбрали: '+choice.value;}
  }));
  let slot='10:00';document.querySelectorAll('[data-demo-slot]').forEach(b=>b.addEventListener('click',()=>{slot=b.dataset.demoSlot;document.querySelectorAll('[data-demo-slot]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.getElementById('demo-result').textContent='Выбрано '+slot;}));
