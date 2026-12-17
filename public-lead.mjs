@@ -52,6 +52,8 @@ if (typeof document !== 'undefined') {
   let submitted = false;
   const showContext = () => { const box=form.querySelector('[data-request-context]'); if(box){const choice=form.querySelector('[name="choice"]')?.value;box.textContent=[choice?'Вы выбрали: '+choice:'',requestContext(form.dataset.source)].filter(Boolean).join('\n\n');box.hidden=!box.textContent;} };
   showContext();
+  const method=form.querySelector('[name="contact_method"]'),contact=form.querySelector('[name="contact"]');
+  if(method&&contact){const updateContact=()=>{const phone=['max','whatsapp','phone'].includes(method.value);contact.placeholder=phone?'Номер с кодом страны, например +7 900 000-00-00':method.value==='telegram'?'@username или номер с кодом страны':method.value==='email'?'Ваш email':'Номер с кодом страны, @Telegram или email';contact.inputMode=phone?'tel':method.value==='email'?'email':'text';};method.addEventListener('change',updateContact);updateContact();}
   window.addEventListener('hashchange',showContext);
   document.querySelectorAll('a[href="#request"]').forEach(link=>link.addEventListener('click',showContext));
   form.addEventListener('submit', async event => {

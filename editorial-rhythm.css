@@ -23,3 +23,41 @@
 @keyframes panel-arrive{from{opacity:.55;transform:translateY(12px)}to{opacity:1;transform:none}}
 /* Mobile keeps the atmosphere but leaves controls and copy unobstructed. */
 @media(max-width:700px){.cabinet-auth-layout{grid-template-columns:1fr;gap:18px}.cabinet-access-note{padding:10px 8px 8px 18px}.cabinet-access-note:before{display:none}.creative-web-hero:before,.capability-stage:before,.profile-showroom:before,.world-preview:before{width:280px;border-width:22px;right:-170px;left:auto;opacity:.28}.editorial-reveal{transform:none}}
+
+/* The homepage is one continuous canvas: no hard gradient seam between chapters. */
+.home-main{background:radial-gradient(ellipse 75% 22% at 8% 48%,#dafa8b55,transparent 82%),radial-gradient(ellipse 90% 30% at 95% 55%,#cda2ef52,transparent 83%),radial-gradient(ellipse 70% 22% at 20% 84%,#d9b8ed55,transparent 85%)}
+.home-main .design-application,.home-main .world-preview{background:transparent}
+.home-main .material-lab:before{inset:-130px -8vw -160px;background:url('assets/digital-form.webp') right 15% / min(780px,65vw) auto no-repeat;opacity:.24;filter:saturate(.8);z-index:-1}
+.home-main .process-lab{background:radial-gradient(ellipse 55% 60% at 94% 60%,#c4f46f3d,transparent 80%)}
+.home-main .project-studio:before{animation:network-drift 28s ease-in-out infinite alternate}
+@keyframes network-drift{to{background-position:center,48% 60px,80% 10%}}
+/* A real preview moves in depth as the visitor explores; text and controls stay still. */
+@media (prefers-reduced-motion:no-preference){
+ .task-choice{animation:scene-rise .8s cubic-bezier(.16,.75,.22,1) both}
+ .task-choice:nth-child(2){animation-delay:.11s}.task-choice:nth-child(3){animation-delay:.22s}
+ .task-choice .task-art img{transition:transform .65s cubic-bezier(.2,.8,.2,1),filter .65s;filter:drop-shadow(0 14px 18px #30184a22)}
+ .task-choice:hover .task-art img{transform:translateY(-13px) rotate(-5deg) scale(1.05);filter:drop-shadow(0 25px 24px #30184a33)}
+ .task-choice:nth-child(2):hover .task-art img{transform:translateY(-13px) rotate(2deg) scale(1.05)}
+ .creative-web-hero .web-hero-preview{animation:preview-breathe 9s ease-in-out infinite alternate;transform-origin:center 85%;filter:drop-shadow(0 32px 32px #0f092388)}
+ .capability-card:not([hidden]){animation:deck-switch .7s cubic-bezier(.18,.75,.18,1) both!important;transform-origin:70% 80%;backface-visibility:hidden}
+ .capability-card:not([hidden])> :is(h3,p,.quiz-preview,.calendar-preview,.cabinet-preview,.proof-lettering){animation:scene-rise .65s ease both}
+ .capability-card:not([hidden])> :is(.quiz-preview,.calendar-preview,.cabinet-preview,.proof-lettering){animation-delay:.12s}
+}
+@keyframes scene-rise{from{opacity:0;transform:translateY(35px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes preview-breathe{to{transform:translateY(-16px) rotate(-1deg) rotateY(-5deg) scale(1.02)}}
+@keyframes deck-switch{from{opacity:0;clip-path:inset(0 70% 0 0);transform:perspective(1000px) translateX(45px) rotateY(-9deg) scale(.94)}to{opacity:1;clip-path:inset(0 0 0 0);transform:perspective(1000px) translateX(0) rotateY(0) scale(1)}}
+/* Clear messenger grouping instead of two isolated icons. */
+.header-contact{position:relative;flex:none}
+.header-contact summary{display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;padding:10px 13px;border:1px solid #a477ce66;border-radius:22px;background:#fff9;color:#43205f;font:600 14px/1.2 Arial,sans-serif;white-space:nowrap}
+.header-contact summary::-webkit-details-marker{display:none}.header-contact summary span{color:#7b38c7}
+.header-contact-list{position:absolute;top:calc(100% + 10px);right:0;width:235px;z-index:95;background:#fff;border:1px solid #d5c4e6;border-radius:18px;padding:8px;box-shadow:0 18px 35px #28143727}
+.header-contact-list a,.header-contact-list button,.messenger-widget nav a,.messenger-widget nav button{display:flex;align-items:center;gap:12px;width:100%;padding:12px!important;border:0;border-radius:12px;background:none;color:#281437;text-decoration:none;text-align:left;font:500 15px/1.35 Arial,sans-serif;cursor:pointer;box-sizing:border-box}
+.header-contact-list a:hover,.header-contact-list button:hover,.messenger-widget nav button:hover{background:#eff8d7}
+.header-contact-list svg,.messenger-widget nav svg{width:22px;height:22px;flex:none;fill:currentColor;color:#7835cd}
+.header-contact-list svg path[fill="none"],.messenger-widget nav svg path[fill="none"]{fill:none}
+.header-contact summary:focus-visible,.header-contact-list :focus-visible,.messenger-widget nav :focus-visible{outline:2px solid #7835cd;outline-offset:2px}
+@media(max-width:700px){.home-main .material-lab:before{background-size:520px auto;background-position:right center;opacity:.14}.header-contact summary{font-size:13px;padding:9px 11px}.header-contact-list{right:auto;left:0}.creative-web-hero .web-hero-preview{animation:none}.task-choice .task-art img{transition:none}}
+@media(prefers-reduced-motion:reduce){.home-main .project-studio:before,.creative-web-hero .web-hero-preview,.task-choice,.capability-card{animation:none!important}}
+.hidden-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.cabinet-access-note .primary{margin:8px 0 15px}
+.cabinet-auth-layout .cabinet-card{min-width:0}

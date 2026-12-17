@@ -37,9 +37,9 @@ test('client sidebar sections stay scoped to the selected project',async()=>{
  assert.equal(result.id,7);assert.equal(result.tab,'brief');
 });
 
-test('a logged-in client keeps the dashboard and makes repeat enquiries through the same public form',async()=>{
+test('a logged-in client keeps the dashboard and can open an in-cabinet project form',async()=>{
  const result=await render('client',`(async()=>{newOrder=()=>{throw Error('No separate project creation')};globalThis.visited=false;dashboard=async()=>{visited=true};await enterCabinet();return visited})()`);assert.equal(result,true);
- assert.equal(render('client',"newOrder();location.href"),'./#request');
+ assert(render('client',"newOrder();root.innerHTML").includes('id="create-project"'));
 });
 test('administrators and ordinary logins keep their dashboard',async()=>{
  assert.equal(await render('admin',`(async()=>{draft=()=>({title:'Request'});newOrder=()=>{throw Error('Admin must not create a client request')};dashboard=async()=> 'queue';return enterCabinet()})()`),undefined);

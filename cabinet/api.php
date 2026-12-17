@@ -35,7 +35,30 @@ try {
     }
     if (!installed()) fail('Кабинет ещё настраивается.',503);
     migrate();
-    if ($action==='register') {post();fail('Кабинет создаётся по приглашению после обсуждения. Оставьте заявку на сайте.',409);}
+    if ($action==='register') {
+        $d=post(); limit('register',5,3600); $name=field($d,'name',120); $mail=email($d); $pass=password($d);
+        $company=field($d,'company',200); $title=field($d,'title',200); $brief=field($d,'brief',24000);
+        if (($d['consent']??false)!==true) fail('Подтвердите согласие на обработку данных.');
+        if (field($d,'website_check',200,false)!=='') fail('Не удалось создать проект.');
+        $draft=$d['answers']??[];
+        if (!is_array($draft) || strlen(json_encode($draft,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR))>16000) fail('Проверьте ответы анкеты.');
+        if (query('SELECT id FROM em_users WHERE email=?',[$mail])->fetchColumn()) fail('Этот email уже зарегистрирован. Войдите в кабинет или восстановите пароль.',409);
+        $proposal=json_encode(['answers'=>$draft,'consent'=>'privacy-2026-12','consent_at'=>gmdate('c')],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+        try {
+            db()->beginTransaction();
+            query('INSERT INTO em_users (name,email,password_hash,role) VALUES (?,?,?,?)',[$name,$mail,password_hash($pass,PASSWORD_DEFAULT),'client']);
+            $uid=(int)db()->lastInsertId();
+            $kind=in_array('maps',$draft['tasks']??[],true)?'maps':'design';
+            query('INSERT INTO em_orders (user_id,company,title,brief,proposal,kind) VALUES (?,?,?,?,?,?)',[$uid,$company,$title,$brief,$proposal,$kind]);
+            $id=(int)db()->lastInsertId(); db()->commit();
+        } catch (PDOException $e) {
+            if (db()->inTransaction()) db()->rollBack();
+            if ($e->getCode()==='23000') fail('Этот email уже зарегистрирован. Войдите в кабинет.',409);
+            throw $e;
+        }
+        $u=query('SELECT * FROM em_users WHERE id=?',[$uid])->fetch(); login_user($u); notify_admin($id);
+        reply(['id'=>$id,'user'=>public_user($u),'csrf'=>$_SESSION['csrf']]);
+    }
     if(in_array($action,['invite-info','invite-accept'],true)) public_invite($action);
     if ($action==='login') {
         $d=post(); $mail=email($d); $pass=$d['password']??'';

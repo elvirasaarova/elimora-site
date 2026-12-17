@@ -74,7 +74,7 @@ def integration():
             one=Client(url);two=Client(url)
             for client,mail in [(one,'one@example.test'),(two,'two@example.test')]:
                 client.request('status');status,s=client.request('login',{'email':mail,'password':'eight888'});assert status==200 and s['user']['role']=='client'
-            assert two.request('register',{'name':'Short','email':'short@example.test','password':'eight888','consent':True})[0]==409
+            assert two.request('register',{'name':'Short','email':'short@example.test','password':'eight888','consent':True})[0]==400
             # Anonymous enquiries require consent/CSRF, never create users or projects, and stay admin-only.
             visitor=Client(url);visitor.request('status')
             lead={'service':'creative','contact':'visitor@example.test','brief':'Need a banner <script>alert(1)</script>','url':'https://example.test','source':'visual','consent':True,'website_check':'','request_key':'b'*48}
