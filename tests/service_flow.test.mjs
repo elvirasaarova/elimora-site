@@ -18,7 +18,7 @@ test('maps show one price panel at a time and switch with keyboard or mouse',()=
 test('website price scopes agree with the catalogue and platform costs stay separate',()=>{
  const custom=read('individualnye-sayty.html'),tilda=read('sayty-na-tilde.html');
  for(const n of ['20 000','45 000','70 000'])assert(custom.includes(n));for(const n of ['15 000','45 000','60 000'])assert(tilda.includes(n));
- assert(custom.includes('демонстрация'));assert(custom.includes('GitHub — место хранения кода'));
+ assert(!custom.includes('id="booking-demo"'));assert(custom.includes('GitHub — место хранения кода'));
  assert(tilda.includes('6 000 ₽ / год'));assert(tilda.includes('12 000 ₽ / год'));assert(!read('websites.html').includes('90 000'));
 });
 test('public pages share a versioned intake and never advertise self-registration',()=>{
