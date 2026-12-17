@@ -12,10 +12,10 @@ function telegram_alert(string $body): bool {
     $raw=curl_exec($ch); $code=curl_getinfo($ch,CURLINFO_HTTP_CODE); curl_close($ch);
     return $code===200 && (json_decode((string)$raw,true)['ok']??false)===true;
 }
-function deliver_alerts(): void {
+function deliver_alerts(string $priority=''): void {
     if ((int)query("SELECT GET_LOCK('elimora-alert-delivery',0)")->fetchColumn()!==1) return;
     try {
-        $rows=query("SELECT * FROM em_alerts WHERE (telegram_state<>'sent' OR email_state<>'sent') AND attempts<20 AND last_attempt<? ORDER BY id ASC LIMIT 2",[time()-60])->fetchAll();
+        $rows=query("SELECT * FROM em_alerts WHERE (telegram_state<>'sent' OR email_state<>'sent') AND attempts<20 AND last_attempt<? ORDER BY (event_key=?) DESC,id ASC LIMIT 2",[time()-60,$priority])->fetchAll();
         foreach($rows as $row){
             $tg=$row['telegram_state'];$em=$row['email_state'];
             if($tg!=='sent') $tg=telegram_alert($row['body'])?'sent':'failed';
@@ -29,7 +29,7 @@ function deliver_alerts(): void {
 }
 function admin_alert(string $key,string $body): void {
     // No contacts, client text or bot credentials are sent to logs or external messages.
-    try {query('INSERT IGNORE INTO em_alerts (event_key,body) VALUES (?,?)',[$key,$body]);deliver_alerts();}
+    try {query('INSERT IGNORE INTO em_alerts (event_key,body) VALUES (?,?)',[$key,$body]);deliver_alerts($key);}
     catch(Throwable $e){error_log('ELIMORA notification delivery requires attention');}
 }
 function manage_alerts(string $action,array $u): never {
