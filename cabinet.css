@@ -20,3 +20,6 @@
 
 /* Cabinet backgrounds use shared subject illustrations. */
 body.cabinet-body .cabinet-sidebar{backdrop-filter:blur(12px)}
+
+
+.admin-entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:28px 0}.admin-entry{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:30px;border:1px solid #d5c4e6;border-radius:26px;background:#f6f0ff;color:#281437;cursor:pointer}.admin-entry:nth-child(2){background:#eff8d7}.admin-entry span{font-size:28px;font-weight:600}.admin-entry strong{font-size:36px;margin:14px 0;color:#7835cd}.admin-entry p{margin:0;line-height:1.5}.client-registry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0}.client-registry .secondary{margin-top:16px}@media(max-width:700px){.admin-entry-grid,.client-registry{grid-template-columns:1fr}.admin-entry{padding:24px}}

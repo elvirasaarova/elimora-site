@@ -21,7 +21,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def check_allowlist():
     import runpy
     public=runpy.run_path(str(ROOT/'scripts/deploy_beget.py'))['public_file']
-    for n in ['index.html','cabinet/api.php','cabinet/bootstrap.php','cabinet/workflow.php','cabinet/availability.php','cabinet/leads.php','cabinet/schema.sql','cabinet/.htaccess','assets/portrait.webp']:
+    for n in ['index.html','cabinet/api.php','cabinet/bootstrap.php','cabinet/workflow.php','cabinet/availability.php','cabinet/leads.php','cabinet/alerts.php','cabinet/schema.sql','cabinet/.htaccess','assets/portrait.webp']:
         assert public(n),n
     for n in ['.env','elimora-config.php','scripts/elimora-config.example.php','cabinet/config.php','cabinet/uploads/private.pdf','uploads/a.pdf','../a.json','/a.json','.git/config']:
         assert not public(n),n
@@ -146,6 +146,12 @@ def integration():
             assert one.request('order',extra=suffix)[1]['order']['company']=='Company One'
             admin.request('status')
             assert admin.request('login',{'email':'admin@example.test','password':'long-admin-password'})[0]==200
+            summary=admin.request('admin-summary')[1];assert len(summary['clients'])==2
+            assert all(int(c['admin_seen'])==0 for c in summary['clients'])
+            cid=summary['clients'][0]['id'];assert admin.request('client-seen',{'id':cid})[0]==200
+            assert one.request('admin-summary')[0]==403
+            assert one.request('alert-save',{'token':'invalid','chat':'1'})[0]==403
+            assert admin.request('alert-save',{'token':'invalid','chat':'1'})[0]==400
             found=admin.request('leads')[1]['leads'];assert len(found)==1 and found[0]['contact']=='visitor@example.test'
             assert admin.request('lead-status',{'id':lead_id,'status':'contacted'},csrf=False)[0]==403
             assert admin.request('lead-status',{'id':lead_id,'status':'work'})[0]==400
@@ -281,4 +287,5 @@ def integration():
 check_allowlist()
 if os.environ.get('CI_DB_PASSWORD'):integration()
 else:print('Public-file allowlist passed; database integration runs in GitHub Actions.')
+
 

@@ -30,7 +30,9 @@ test('every service and the homepage expose a consent-based form without an acco
   assert.equal((page.match(/id="request"/g)||[]).length,1,name);
   assert(page.includes('name="consent" required'),name);
   assert(page.includes('data-public-lead'),name);
-  assert(page.includes('src="public-lead.mjs?v=2"'),name);
+  assert(page.includes('name="contact_method"'),name);
+  assert(!page.includes('name="url"'),name);
+  assert(page.includes('src="public-lead.mjs?v=3"'),name);
   assert(page.includes('href="https://t.me/Elimorastudio"'),name);
  }
 });
@@ -41,3 +43,4 @@ test('guest requests retain selected services and the calendar date, without res
  assert(context.includes('Креатив'));assert(context.includes('2026-11-20'));assert(context.includes('не бронь'));
  assert.equal(requestContext('services',{getItem:()=>{throw Error('blocked')}},'[]'),'');
 });
+

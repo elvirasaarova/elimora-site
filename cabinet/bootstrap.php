@@ -106,7 +106,7 @@ function storage(): string {
     return $dir;
 }
 function migrate(): void {
-    if (query("SELECT value FROM em_settings WHERE name='schema_version'")->fetchColumn()==='6') return;
+    if (query("SELECT value FROM em_settings WHERE name='schema_version'")->fetchColumn()==='7') return;
     $lock='elimora-schema-'.substr(hash('sha256',config()['db_name']),0,20);
     if ((int)query('SELECT GET_LOCK(?,10)',[$lock])->fetchColumn()!==1) throw new RuntimeException('schema lock');
     try {
@@ -142,7 +142,10 @@ function migrate(): void {
         }
         db()->exec("CREATE TABLE IF NOT EXISTS em_links (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, order_id BIGINT UNSIGNED NOT NULL, asset_type VARCHAR(30) NOT NULL, title VARCHAR(200) NOT NULL, url TEXT NOT NULL, review_id BIGINT UNSIGNED NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, INDEX(order_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
         db()->exec("CREATE TABLE IF NOT EXISTS em_leads (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, request_hash CHAR(64) NOT NULL UNIQUE, service VARCHAR(20) NOT NULL, contact VARCHAR(200) NOT NULL, brief TEXT NOT NULL, url VARCHAR(1000) NOT NULL DEFAULT '', source VARCHAR(30) NOT NULL, consent TEXT NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'new', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, INDEX(status,created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-        query("INSERT INTO em_settings (name,value) VALUES ('schema_version','6') ON DUPLICATE KEY UPDATE value='6'");
+        $columns=query('SHOW COLUMNS FROM em_users')->fetchAll(PDO::FETCH_COLUMN);
+        foreach (['contact'=>"VARCHAR(200) NOT NULL DEFAULT ''",'comment'=>'TEXT NULL','admin_seen'=>"TINYINT NOT NULL DEFAULT 0"] as $name=>$type) if (!in_array($name,$columns,true)) db()->exec("ALTER TABLE em_users ADD $name $type");
+        db()->exec("CREATE TABLE IF NOT EXISTS em_alerts (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, event_key VARCHAR(100) NOT NULL UNIQUE, body VARCHAR(500) NOT NULL, telegram_state VARCHAR(20) NOT NULL DEFAULT 'pending', email_state VARCHAR(20) NOT NULL DEFAULT 'pending', attempts INT NOT NULL DEFAULT 0, last_attempt BIGINT NOT NULL DEFAULT 0, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        query("INSERT INTO em_settings (name,value) VALUES ('schema_version','7') ON DUPLICATE KEY UPDATE value='7'");
     } finally { query('SELECT RELEASE_LOCK(?)',[$lock]); }
 }
 function file_category(string $category): string {
@@ -190,10 +193,7 @@ function file_budget(int $userId,int $orderId,int $size): void {
     }
 }
 function notify_admin(int $id): void {
-    $c=config(); $to=$c['admin_email']??'';
-    if (!filter_var($to,FILTER_VALIDATE_EMAIL)) return;
-    // Notification contains no brief or personal details; full information stays behind login.
-    @mail($to,'ELIMORA: new project #'.$id,"Новая заявка №$id.\nОткройте https://elimora.ru/account",'From: ELIMORA <no-reply@elimora.ru>');
+    admin_alert('project:'.$id,'Новый проект №'.$id.'. Откройте кабинет ELIMORA.');
 }
 
 function purpose(array $d,array $u): string {
@@ -203,6 +203,7 @@ function purpose(array $d,array $u): string {
     return $v;
 }
 function notify_project(array $o,string $body,bool $toAdmin=false): void {
+    if ($toAdmin) admin_alert('update:'.$o['id'].':'.bin2hex(random_bytes(6)),$body.' · Проект №'.$o['id']);
     $ids=$toAdmin?query("SELECT id FROM em_users WHERE role='admin'")->fetchAll(PDO::FETCH_COLUMN):[$o['user_id']];
     foreach ($ids as $uid) query('INSERT INTO em_notifications (user_id,order_id,body) VALUES (?,?,?)',[$uid,$o['id'],$body]);
     $mail=$toAdmin?config()['admin_email']:query('SELECT email FROM em_users WHERE id=?',[$o['user_id']])->fetchColumn();
@@ -225,4 +226,5 @@ function project_date(array $d,string $key): ?string {
     if (!$date || $date->format('Y-m-d')!==$v)fail('Проверьте дату.');
     return $v;
 }
+
 

@@ -9,11 +9,14 @@ function create_public_lead(): never {
     $service=field($d,'service',20);
     if (!in_array($service,['maps','creative','logo','website','unsure'],true)) fail('Выберите услугу.');
     $contact=field($d,'contact',200);
+    $method=field($d,'contact_method',20,false);
+    if (!in_array($method,['','telegram','whatsapp','max','email','phone'],true)) fail('Выберите способ связи.');
     $valid=filter_var($contact,FILTER_VALIDATE_EMAIL) || preg_match('/^@?[a-zA-Z][a-zA-Z0-9_]{4,31}$/D',$contact) || preg_match('~^https://t\.me/[a-zA-Z][a-zA-Z0-9_]{4,31}/?$~D',$contact);
     $digits=preg_replace('/\D/','',$contact);
     $valid=$valid || (preg_match('/^[+\d\s()\-]+$/D',$contact) && strlen($digits)>=10 && strlen($digits)<=15);
     if (!$valid) fail('Укажите email, телефон с кодом страны или Telegram @username.');
     $brief=field($d,'brief',6000);
+    if ($method!=='') $brief='Удобный способ связи: '.$method."\n\n".$brief;
     $url=field($d,'url',1000,false);
     if ($url!=='' && (!filter_var($url,FILTER_VALIDATE_URL) || !in_array(strtolower(parse_url($url,PHP_URL_SCHEME)??''),['http','https'],true))) fail('Ссылка должна начинаться с https:// или http://.');
     $source=field($d,'source',30);
@@ -28,8 +31,7 @@ function create_public_lead(): never {
     // No account or project is created; contact details remain admin-only.
     query('INSERT INTO em_leads (request_hash,service,contact,brief,url,source,consent) VALUES (?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)',[$hash,$service,$contact,$brief,$url,$source,$consent]);
     $id=(int)db()->lastInsertId();
-    $to=config()['admin_email']??'';
-    if (filter_var($to,FILTER_VALIDATE_EMAIL)) @mail($to,'ELIMORA: new enquiry #'.$id,"Новое обращение №$id. Контакт и задача доступны в разделе «Обращения»:\nhttps://elimora.ru/account",'From: ELIMORA <no-reply@elimora.ru>');
+    admin_alert('lead:'.$id,'Новое обращение №'.$id.' с сайта ELIMORA. Откройте раздел «Обращения».');
     reply(['ok'=>true,'id'=>$id]);
 }
 

@@ -4,6 +4,7 @@ define('ELIMORA_API',true);
 require __DIR__.'/bootstrap.php';
 require_once __DIR__.'/availability.php';
 require_once __DIR__.'/leads.php';
+require_once __DIR__.'/alerts.php';
 try {
     $action=$_GET['action']??'status';
     if (!is_string($action)) fail('Некорректное действие.');
@@ -37,9 +38,13 @@ try {
         $d=post(); limit('register',5,3600);
         $name=field($d,'name',120); $mail=email($d); $pass=password($d);
         if (($d['consent']??false)!==true) fail('Подтвердите согласие с политикой конфиденциальности.');
+        $contact=field($d,'contact',200,false); $comment=field($d,'comment',6000,false);
         try { query('INSERT INTO em_users (name,email,password_hash) VALUES (?,?,?)',[$name,$mail,password_hash($pass,PASSWORD_DEFAULT)]); }
         catch (PDOException $e) { if ($e->getCode()==='23000') fail('Не удалось создать аккаунт. Попробуйте войти или восстановить пароль.',409); throw $e; }
-        $u=query('SELECT * FROM em_users WHERE email=?',[$mail])->fetch(); login_user($u);
+        $u=query('SELECT * FROM em_users WHERE email=?',[$mail])->fetch();
+        query('UPDATE em_users SET contact=?,comment=? WHERE id=?',[$contact,$comment,$u['id']]);
+        admin_alert('client:'.$u['id'],'Новый клиент зарегистрировался в ELIMORA. Откройте раздел «Клиенты».');
+        login_user($u);
         reply(['user'=>public_user($u),'csrf'=>$_SESSION['csrf']]);
     }
     if ($action==='login') {
@@ -83,6 +88,7 @@ try {
     }
     if ($action==='lead-create') create_public_lead();
     $u=user();
+    if (in_array($action,['admin-summary','client-seen','alert-settings','alert-save','alert-test'],true)) manage_alerts($action,$u);
     if (in_array($action,['leads','lead-status'],true)) manage_public_leads($action,$u);
     if ($action==='logout') { post(); $_SESSION=[]; session_regenerate_id(true); reply(['ok'=>true]); }
     if ($action==='notifications') {
@@ -275,4 +281,5 @@ try {
     error_log('ELIMORA cabinet: '.get_class($e).' code '.$e->getCode());
     reply(['error'=>'Не удалось выполнить действие. Попробуйте позже или напишите Эльвире в Telegram.'],503);
 }
+
 

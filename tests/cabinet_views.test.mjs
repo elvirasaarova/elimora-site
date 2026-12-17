@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
 const source=fs.readFileSync(new URL('../cabinet.js',import.meta.url),'utf8').replace(/^import[^\n]+\n/,'').replace(/\ninit\(\);\s*$/,'');
-function render(role,expression){const context=vm.createContext({URLSearchParams,location:{search:'?new=1'},document:{getElementById:()=>({querySelectorAll(){return []},querySelector(){return {scrollIntoView(){}}},addEventListener(){},innerHTML:''})},window:{addEventListener(){}},sessionStorage:{getItem(){return null}},console});vm.runInContext(source,context);vm.runInContext(`me={id:1,name:'Hidden administrator name',role:'${role}'};selected=7;projectTab='review';`,context);vm.runInContext(`globalThis.order={id:7,company:'Cafe',kind:'maps',status:'work',released:0,files:[],links:[],reviews:[],payments:[{id:18,title:'Deposit',amount_minor:120000,status:'pending'},{id:19,title:'Balance',amount_minor:120000,status:'pending'}],brief:'Task',owner:{name:'Client',email:'client@example.test'}}`,context);return vm.runInContext(expression,context);}
+function render(role,expression){const context=vm.createContext({setInterval(){},URLSearchParams,location:{search:'?new=1'},document:{getElementById:()=>({querySelectorAll(){return []},querySelector(){return {scrollIntoView(){}}},addEventListener(){},innerHTML:''})},window:{addEventListener(){}},sessionStorage:{getItem(){return null}},console});vm.runInContext(source,context);vm.runInContext(`me={id:1,name:'Hidden administrator name',role:'${role}'};selected=7;projectTab='review';`,context);vm.runInContext(`globalThis.order={id:7,company:'Cafe',kind:'maps',status:'work',released:0,files:[],links:[],reviews:[],payments:[{id:18,title:'Deposit',amount_minor:120000,status:'pending'},{id:19,title:'Balance',amount_minor:120000,status:'pending'}],brief:'Task',owner:{name:'Client',email:'client@example.test'}}`,context);return vm.runInContext(expression,context);}
 test('administrator sees management without a personal name; client keeps their identity',()=>{assert(!render('admin','toolbar()').includes('Hidden administrator name'));assert(render('admin','toolbar()').includes('Управление проектами'));assert.equal(render('admin',`viewTitle('files')`),'Файлы клиента');assert.equal(render('client',`viewTitle('files')`),'Мои файлы');assert(render('client','toolbar()').includes('Hidden administrator name'));});
 test('a ready bank invoice is attached with one control and no repeated amount form',()=>{const html=render('admin','paymentPanel(order)');assert(html.includes('data-purpose="invoice"'));assert(html.includes('Прикрепить счёт'));assert(!html.includes('create-payment'));assert(!html.includes('name="amount"'));assert(!html.includes('file-payment'));assert(!html.includes('Логотип и брендбук'));assert(render('client','paymentPanel(order)').includes('Я оплатил(а)'));assert(!render('client','paymentPanel(order)').includes('data-upload='));assert(render('admin',"paymentCard({id:18,title:'invoice.pdf',amount_minor:0,status:'pending'})").includes('Сумма — в счёте'));});
 
@@ -55,4 +55,12 @@ test('enquiries appear in global admin navigation, stay out of client navigation
  assert(admin.includes('data-lead-status="3"'));
  const client=render('client',"selected=null;shell('Content');root.innerHTML");
  assert(!client.includes('data-view="leads"'));
+});
+
+
+test('admin overview exposes new accounts with no project and new guest enquiries separately',()=>{
+ const html=render('admin',`selected=null;view='overview';clients=[{id:2,name:'New',email:'n@example.test',admin_seen:0,projects:0}];leads=[{status:'new'}];adminHome();root.innerHTML`);
+ assert(html.includes('Клиенты'));assert(html.includes('Обращения'));assert(html.includes('1 новых'));assert(html.includes('Telegram ещё не подключён'));
+ const list=render('admin',`clients=[{id:2,name:'<script>',email:'n@example.test',admin_seen:0,projects:0,created_at:'2026-12-17 10:00:00',contact:'WhatsApp 123',comment:'Maps'}];clientList()`);
+ assert(list.includes('Новый клиент'));assert(list.includes('Проектов: 0'));assert(list.includes('WhatsApp 123'));assert(list.includes('Maps'));assert(!list.includes('<script>'));
 });

@@ -86,3 +86,14 @@ document.querySelectorAll('.nav-projects').forEach(group=>{
  group.addEventListener('focusout',e=>{if(!group.contains(e.relatedTarget))close()});
 });
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in-view');obs.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.material-lab,.process-lab,.world-preview,.service-row,.package,.project-series').forEach(e=>{e.classList.add('reveal');obs.observe(e)})}
+
+
+// A visitor can choose a form, an account or a direct conversation.
+const messengerLinks=[['Telegram','https://t.me/Elimorastudio'],['WhatsApp','https://wa.me/79377799350']];
+const messenger=document.createElement('details');messenger.className='messenger-widget';
+const messengerTitle=document.createElement('summary');messengerTitle.textContent='Написать мне';messenger.append(messengerTitle);
+const messengerPanel=document.createElement('nav');messengerPanel.setAttribute('aria-label','Связаться со студией');
+for(const [title,url] of messengerLinks){const a=document.createElement('a');a.textContent=title;a.href=url;a.target='_blank';a.rel='noopener noreferrer';messengerPanel.append(a)}
+messenger.append(messengerPanel);document.body.append(messenger);
+const messengerStyle=document.createElement('style');messengerStyle.textContent='.messenger-widget{position:fixed;right:20px;bottom:22px;z-index:90;font:16px/1.4 Arial,sans-serif}.messenger-widget summary{cursor:pointer;background:#7835cd;color:white;border:1px solid #fff;border-radius:28px;padding:15px 23px;box-shadow:0 6px 24px #28143722}.messenger-widget nav{position:absolute;bottom:65px;right:0;min-width:190px;padding:12px;background:#fff;border:1px solid #d5c4e6;border-radius:20px;box-shadow:0 8px 30px #28143722}.messenger-widget nav a{display:block;color:#281437;text-decoration:none;padding:12px;border-radius:10px}.messenger-widget nav a:hover{background:#eff8d7}@media(max-width:600px){.messenger-widget{right:12px;bottom:14px}.messenger-widget summary{padding:12px 18px}}';document.head.append(messengerStyle);
+document.querySelectorAll('[data-public-lead]').forEach(form=>{const box=document.createElement('p');box.className='messenger-options';box.append('Можно написать напрямую: ');messengerLinks.forEach(([title,url],i)=>{if(i)box.append(' · ');const a=document.createElement('a');a.textContent=title;a.href=url;a.target='_blank';a.rel='noopener noreferrer';box.append(a)});form.before(box)});

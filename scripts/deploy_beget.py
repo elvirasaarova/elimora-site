@@ -39,7 +39,7 @@ def public_file(name):
     if len(p.parts) == 1:
         return p.suffix.lower() in PUBLIC_EXTENSIONS
     if p.parts[0] == 'cabinet':
-        return len(p.parts) == 2 and p.name in {'api.php', 'bootstrap.php', 'workflow.php', 'availability.php', 'leads.php', 'schema.sql'}
+        return len(p.parts) == 2 and p.name in {'api.php', 'bootstrap.php', 'workflow.php', 'availability.php', 'leads.php', 'alerts.php', 'schema.sql'}
     return p.parts[0] == 'assets' and p.suffix.lower() in ASSET_EXTENSIONS
 
 
@@ -122,4 +122,5 @@ if __name__ == '__main__':
                 message = message.replace(value, '[redacted]')
         print(f'Deployment failed ({type(exc).__name__}): {message}', file=sys.stderr)
         sys.exit(1)
+
 
