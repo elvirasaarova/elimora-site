@@ -206,6 +206,7 @@ function notify_project(array $o,string $body,bool $toAdmin=false): void {
     if ($toAdmin) admin_alert('update:'.$o['id'].':'.bin2hex(random_bytes(6)),$body.' · Проект №'.$o['id']);
     $ids=$toAdmin?query("SELECT id FROM em_users WHERE role='admin'")->fetchAll(PDO::FETCH_COLUMN):[$o['user_id']];
     foreach ($ids as $uid) query('INSERT INTO em_notifications (user_id,order_id,body) VALUES (?,?,?)',[$uid,$o['id'],$body]);
+    if ($toAdmin) return; // admin_alert already queued email and Telegram.
     $mail=$toAdmin?config()['admin_email']:query('SELECT email FROM em_users WHERE id=?',[$o['user_id']])->fetchColumn();
     // Email contains no attachments, financial amounts or client material.
     @mail($mail,'ELIMORA: project update',"В вашем кабинете есть обновление по проекту №".$o['id'].".\nhttps://elimora.ru/account",'From: ELIMORA <no-reply@elimora.ru>');
