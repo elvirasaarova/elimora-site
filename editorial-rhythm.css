@@ -113,3 +113,6 @@
  .home-main .process-lab.scene-entered .cabinet-benefits li{opacity:1;transform:none}
  .home-main .process-lab.scene-entered .cabinet-benefits li:nth-child(2){transition-delay:.09s}.home-main .process-lab.scene-entered .cabinet-benefits li:nth-child(3){transition-delay:.18s}.home-main .process-lab.scene-entered .cabinet-benefits li:nth-child(4){transition-delay:.27s}
 }
+/* Keep the signature hero legible; let the ribbon appear as a chapter transition only. */
+.home-main:before{background:radial-gradient(ellipse 75% 28% at 2% 42%,#e0f7a999,transparent 90%),radial-gradient(ellipse 80% 34% at 100% 52%,#cfb1e999,transparent 90%),linear-gradient(165deg,#f7f5f2,#f3ecf7 70%,#f8f6f0);animation:none!important}
+.home-main .design-application:after,.home-main .material-lab:after,.home-main .process-lab:after{opacity:.22;mask-image:radial-gradient(ellipse,#000 13%,transparent 68%)}
