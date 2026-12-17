@@ -10,4 +10,7 @@
  }));
  let slot='10:00';document.querySelectorAll('[data-demo-slot]').forEach(b=>b.addEventListener('click',()=>{slot=b.dataset.demoSlot;document.querySelectorAll('[data-demo-slot]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.getElementById('demo-result').textContent='Выбрано '+slot;}));
  document.getElementById('demo-book')?.addEventListener('click',()=>{document.getElementById('demo-result').textContent='Так может выглядеть подтверждение: «Вы выбрали '+slot+'. Пришлём напоминание перед встречей». Это демо — запись не создана.';});
+const capabilityButtons=[...document.querySelectorAll('[data-capability]')];
+ capabilityButtons.forEach(button=>button.addEventListener('click',()=>{capabilityButtons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));document.querySelectorAll('[data-capability-panel]').forEach(p=>p.hidden=p.dataset.capabilityPanel!==button.dataset.capability);}));
+ document.querySelectorAll('[data-demo-day]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-demo-day]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelector('[data-day-result]').textContent='Выбран день: '+b.dataset.demoDay+' · демонстрация, запись не создаётся';}));
 })();
