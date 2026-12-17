@@ -38,8 +38,13 @@ function manage_alerts(string $action,array $u): never {
         deliver_alerts();
         reply(['clients'=>query("SELECT u.id,u.name,u.email,u.contact,u.comment,u.created_at,u.admin_seen,(SELECT COUNT(*) FROM em_orders o WHERE o.user_id=u.id) AS projects FROM em_users u WHERE u.role='client' ORDER BY u.created_at ASC,u.id ASC")->fetchAll(), 'alerts'=>['telegram_ready'=>alert_setting('bot_token')!==''&&alert_setting('chat_id')!=='','pending'=>(int)query("SELECT COUNT(*) FROM em_alerts WHERE telegram_state<>'sent' AND email_state<>'sent'")->fetchColumn()]]);
     }
-    if($action==='alert-settings') reply(['configured'=>alert_setting('bot_token')!==''&&alert_setting('chat_id')!=='','chat_id'=>alert_setting('chat_id')]);
+    if($action==='alert-settings') reply(['configured'=>alert_setting('bot_token')!==''&&alert_setting('chat_id')!=='','chat_id'=>alert_setting('chat_id'),'max_url'=>(string)query("SELECT value FROM em_settings WHERE name='contact_max'")->fetchColumn()]);
     $d=post();
+    if($action==='contact-save') {
+        $max=field($d,'max_url',1000,false);
+        if($max!=='' && (!filter_var($max,FILTER_VALIDATE_URL) || parse_url($max,PHP_URL_SCHEME)!=='https' || !in_array(strtolower((string)parse_url($max,PHP_URL_HOST)),['max.ru','www.max.ru'],true) || parse_url($max,PHP_URL_USER) || parse_url($max,PHP_URL_PASS))) fail('Укажите HTTPS-ссылку на ваш профиль MAX с доменом max.ru.');
+        query("INSERT INTO em_settings (name,value) VALUES ('contact_max',?) ON DUPLICATE KEY UPDATE value=VALUES(value)",[$max]);reply(['ok'=>true]);
+    }
     if($action==='client-seen') {
         $id=filter_var($d['id']??null,FILTER_VALIDATE_INT);
         if(!$id) fail('Выберите клиента.');

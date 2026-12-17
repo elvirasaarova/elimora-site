@@ -16,7 +16,7 @@ function create_public_lead(): never {
     $valid=$valid || (preg_match('/^[+\d\s()\-]+$/D',$contact) && strlen($digits)>=10 && strlen($digits)<=15);
     if (!$valid) fail('Укажите email, телефон с кодом страны или Telegram @username.');
     $brief=field($d,'brief',6000);
-    if ($method!=='') $brief='Удобный способ связи: '.$method."\n\n".$brief;
+    if ($method!=='') $brief='Удобный способ связи: '.(['telegram'=>'Telegram','whatsapp'=>'WhatsApp','max'=>'MAX','email'=>'Email','phone'=>'Телефон'][$method])."\n\n".$brief;
     $url=field($d,'url',1000,false);
     if ($url!=='' && (!filter_var($url,FILTER_VALIDATE_URL) || !in_array(strtolower(parse_url($url,PHP_URL_SCHEME)??''),['http','https'],true))) fail('Ссылка должна начинаться с https:// или http://.');
     $source=field($d,'source',30);

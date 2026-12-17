@@ -86,9 +86,13 @@ try {
         $today=(new DateTimeImmutable('now',new DateTimeZone('Asia/Saigon')))->format('Y-m-d');
         reply(work_forecast($projects,$today));
     }
+    if ($action==='contact-links') {
+        $max=(string)query("SELECT value FROM em_settings WHERE name='contact_max'")->fetchColumn();
+        reply(['max'=>$max]);
+    }
     if ($action==='lead-create') create_public_lead();
     $u=user();
-    if (in_array($action,['admin-summary','client-seen','alert-settings','alert-save','alert-test'],true)) manage_alerts($action,$u);
+    if (in_array($action,['admin-summary','client-seen','alert-settings','alert-save','alert-test','contact-save'],true)) manage_alerts($action,$u);
     if (in_array($action,['leads','lead-status'],true)) manage_public_leads($action,$u);
     if ($action==='logout') { post(); $_SESSION=[]; session_regenerate_id(true); reply(['ok'=>true]); }
     if ($action==='notifications') {
@@ -219,7 +223,8 @@ try {
     if ($action==='message') {
         $d=post(); limit('message',60,3600,(string)$u['id']); $body=field($d,'body',6000);
         query('INSERT INTO em_messages (order_id,user_id,body) VALUES (?,?,?)',[$id,$u['id'],$body]);
-        query('UPDATE em_orders SET updated_at=CURRENT_TIMESTAMP WHERE id=?',[$id]); reply(['ok'=>true]);
+        query('UPDATE em_orders SET updated_at=CURRENT_TIMESTAMP WHERE id=?',[$id]);
+        notify_project($o,'Новое сообщение в обсуждении проекта.',$u['role']!=='admin'); reply(['ok'=>true]);
     }
     if ($action==='status-change') {
         $d=post(); if ($u['role']!=='admin') fail('Доступ запрещён.',403);

@@ -150,6 +150,11 @@ def integration():
             assert all(int(c['admin_seen'])==0 for c in summary['clients'])
             cid=summary['clients'][0]['id'];assert admin.request('client-seen',{'id':cid})[0]==200
             assert one.request('admin-summary')[0]==403
+            assert admin.request('contact-save',{'max_url':'javascript:alert(1)'})[0]==400
+            assert admin.request('contact-save',{'max_url':'https://example.test/profile'})[0]==400
+            assert admin.request('contact-save',{'max_url':'https://max.ru/example'})[0]==200
+            assert visitor.request('contact-links')[1]['max']=='https://max.ru/example'
+            assert admin.request('contact-save',{'max_url':''})[0]==200
             assert one.request('alert-save',{'token':'invalid','chat':'1'})[0]==403
             assert admin.request('alert-save',{'token':'invalid','chat':'1'})[0]==400
             found=admin.request('leads')[1]['leads'];assert len(found)==1 and found[0]['contact']=='visitor@example.test'
