@@ -305,6 +305,7 @@ def integration():
             token=created['url'].split('#invite=')[1]
             alien=Client(url);alien.request('status');assert alien.request('invite-accept',{'token':token,'consent':True})[0]==401
             assert two.request('invite-accept',{'token':token,'consent':True})[0]==401
+            one.request('status')
             assert one.request('login',{'email':'one@example.test','password':'eight888'})[0]==200
             assert one.request('invite-accept',{'token':token,'consent':True})[0]==200
         finally:server.terminate();server.wait(timeout=10)
