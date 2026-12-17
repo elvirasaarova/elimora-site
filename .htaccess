@@ -20,10 +20,10 @@ RewriteRule ^index(?:\.html)?$ / [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+portfolio(?:\.html)?(?:[?\s]) [NC]
 RewriteRule ^portfolio(?:\.html)?$ /profiles [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+[a-z0-9-]+\.html(?:[?\s]) [NC]
-RewriteRule ^(about|account|cafe|contacts|creative-formats|jasmine|kids|logos|maps-before-ads|maps|privacy|profile-content|vedenie-profiley|soprovozhdenie-profiley|services|terms|useful|visual|website-before-ads|websites)\.html$ /$1 [R=301,L]
-RewriteRule ^(about|account|cafe|contacts|creative-formats|jasmine|kids|logos|maps-before-ads|maps|privacy|profile-content|vedenie-profiley|soprovozhdenie-profiley|services|terms|useful|visual|website-before-ads|websites|profiles)/$ /$1 [R=301,L]
+RewriteRule ^(about|account|cafe|contacts|creative-formats|jasmine|kids|logos|maps-before-ads|maps|privacy|profile-content|vedenie-profiley|soprovozhdenie-profiley|services|terms|useful|visual|website-before-ads|individualnye-sayty|sayty-na-tilde|websites)\.html$ /$1 [R=301,L]
+RewriteRule ^(about|account|cafe|contacts|creative-formats|jasmine|kids|logos|maps-before-ads|maps|privacy|profile-content|vedenie-profiley|soprovozhdenie-profiley|services|terms|useful|visual|website-before-ads|individualnye-sayty|sayty-na-tilde|websites|profiles)/$ /$1 [R=301,L]
 # Keep assets and cabinet API paths untouched.
 RewriteRule ^profiles$ portfolio.html [END]
-RewriteRule ^(about|account|cafe|contacts|creative-formats|jasmine|kids|logos|maps-before-ads|maps|privacy|profile-content|vedenie-profiley|soprovozhdenie-profiley|services|terms|useful|visual|website-before-ads|websites)$ $1.html [END]
+RewriteRule ^(about|account|cafe|contacts|creative-formats|jasmine|kids|logos|maps-before-ads|maps|privacy|profile-content|vedenie-profiley|soprovozhdenie-profiley|services|terms|useful|visual|website-before-ads|individualnye-sayty|sayty-na-tilde|websites)$ $1.html [END]
 </IfModule>
 

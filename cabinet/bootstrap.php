@@ -106,7 +106,7 @@ function storage(): string {
     return $dir;
 }
 function migrate(): void {
-    if (query("SELECT value FROM em_settings WHERE name='schema_version'")->fetchColumn()==='7') return;
+    if (query("SELECT value FROM em_settings WHERE name='schema_version'")->fetchColumn()==='8') return;
     $lock='elimora-schema-'.substr(hash('sha256',config()['db_name']),0,20);
     if ((int)query('SELECT GET_LOCK(?,10)',[$lock])->fetchColumn()!==1) throw new RuntimeException('schema lock');
     try {
@@ -145,7 +145,12 @@ function migrate(): void {
         $columns=query('SHOW COLUMNS FROM em_users')->fetchAll(PDO::FETCH_COLUMN);
         foreach (['contact'=>"VARCHAR(200) NOT NULL DEFAULT ''",'comment'=>'TEXT NULL','admin_seen'=>"TINYINT NOT NULL DEFAULT 0"] as $name=>$type) if (!in_array($name,$columns,true)) db()->exec("ALTER TABLE em_users ADD $name $type");
         db()->exec("CREATE TABLE IF NOT EXISTS em_alerts (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, event_key VARCHAR(100) NOT NULL UNIQUE, body VARCHAR(500) NOT NULL, telegram_state VARCHAR(20) NOT NULL DEFAULT 'pending', email_state VARCHAR(20) NOT NULL DEFAULT 'pending', attempts INT NOT NULL DEFAULT 0, last_attempt BIGINT NOT NULL DEFAULT 0, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-        query("INSERT INTO em_settings (name,value) VALUES ('schema_version','7') ON DUPLICATE KEY UPDATE value='7'");
+        $columns=query('SHOW COLUMNS FROM em_users')->fetchAll(PDO::FETCH_COLUMN);
+        if(!in_array('invite_pending',$columns,true)) db()->exec("ALTER TABLE em_users ADD invite_pending TINYINT NOT NULL DEFAULT 0");
+        $columns=query('SHOW COLUMNS FROM em_leads')->fetchAll(PDO::FETCH_COLUMN);
+        if(!in_array('order_id',$columns,true)) db()->exec('ALTER TABLE em_leads ADD order_id BIGINT UNSIGNED NULL');
+        db()->exec("CREATE TABLE IF NOT EXISTS em_invites (token_hash CHAR(64) PRIMARY KEY,user_id BIGINT UNSIGNED NOT NULL,order_id BIGINT UNSIGNED NOT NULL,expires BIGINT NOT NULL,used_at TIMESTAMP NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,INDEX(user_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        query("INSERT INTO em_settings (name,value) VALUES ('schema_version','8') ON DUPLICATE KEY UPDATE value='8'");
     } finally { query('SELECT RELEASE_LOCK(?)',[$lock]); }
 }
 function file_category(string $category): string {

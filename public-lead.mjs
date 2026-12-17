@@ -18,6 +18,8 @@ export async function sendLead(payload, request = fetch) {
 export function requestContext(source, store = sessionStorage, catalogueText = '') {
  try {
   const lines=[];
+  const draft=JSON.parse(store.getItem('elimora-order-draft')||'null');
+  if(draft?.brief) lines.push('Выбор на сайте:\n'+String(draft.brief).slice(0,12000));
   if(source==='services'){
    const catalogue=JSON.parse(catalogueText || document.getElementById('catalogue-data')?.textContent || '[]');
    const selected=JSON.parse(store.getItem('elimora-cart') || '[]');
@@ -59,14 +61,15 @@ if (typeof document !== 'undefined') {
    const values = Object.fromEntries(new FormData(form));
    button.disabled = true; status.textContent = 'Сохраняю заявку…';
    const context = requestContext(form.dataset.source);
-   let brief = (values.plan ? 'Интересует тариф: '+(form.querySelector('[name="plan"]')?.selectedOptions[0]?.textContent || values.plan)+'\n\n' : '') + values.brief + (context?'\n\n'+context:'');
+   let brief = (values.choice ? 'Выбранный вариант: '+values.choice+'\n\n' : '') + (values.plan ? 'Интересует тариф: '+(form.querySelector('[name="plan"]')?.selectedOptions[0]?.textContent || values.plan)+'\n\n' : '') + values.brief + (context?'\n\n'+context:'');
    try {
     const payload = {...values, brief, consent:values.consent==='on', source:form.dataset.source};
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(payload))));
     const requestKey = key + Array.from(digest.slice(0,8),v=>v.toString(16).padStart(2,'0')).join('');
     const id = await sendLead({...payload, request_key:requestKey});
     submitted = true;
-    status.textContent = 'Заявка №'+id+' сохранена. Я свяжусь с вами по указанному контакту. Для переписки в Telegram можно написать мне прямо сейчас.';
+    try{sessionStorage.removeItem('elimora-order-draft')}catch{}
+    status.textContent = 'Заявка №'+id+' сохранена. Я свяжусь с вами по указанному контакту. Можно также написать мне через виджет связи.';
     button.textContent = 'Заявка отправлена ✓';
     // The goal records a confirmed save only; contacts and the brief never enter analytics.
     try { if (typeof window.ym === 'function') window.ym(113823074,'reachGoal','request_sent'); } catch {}

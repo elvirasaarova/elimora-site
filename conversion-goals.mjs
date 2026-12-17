@@ -1,6 +1,6 @@
 /* Track only the public handoff, without project contents or client details. */
 export function openProjectCabinet() {
-  const destination = 'account?new=1';
+  const destination = './#request';
   if (!['elimora.ru', 'www.elimora.ru'].includes(location.hostname) || typeof window.ym !== 'function') {
     location.href = destination;
     return;
@@ -20,3 +20,4 @@ export function openProjectCabinet() {
     proceed();
   }
 }
+

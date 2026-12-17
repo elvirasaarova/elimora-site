@@ -15,7 +15,7 @@ function create_public_lead(): never {
     $digits=preg_replace('/\D/','',$contact);
     $valid=$valid || (preg_match('/^[+\d\s()\-]+$/D',$contact) && strlen($digits)>=10 && strlen($digits)<=15);
     if (!$valid) fail('Укажите email, телефон с кодом страны или Telegram @username.');
-    $brief=field($d,'brief',6000);
+    $brief=field($d,'brief',24000);
     if ($method!=='') $brief='Удобный способ связи: '.(['telegram'=>'Telegram','whatsapp'=>'WhatsApp','max'=>'MAX','email'=>'Email','phone'=>'Телефон'][$method])."\n\n".$brief;
     $url=field($d,'url',1000,false);
     if ($url!=='' && (!filter_var($url,FILTER_VALIDATE_URL) || !in_array(strtolower(parse_url($url,PHP_URL_SCHEME)??''),['http','https'],true))) fail('Ссылка должна начинаться с https:// или http://.');
@@ -39,12 +39,12 @@ function manage_public_leads(string $action,array $u): never {
     if ($u['role']!=='admin') fail('Доступ запрещён.',403);
     if ($action==='leads') {
         if ($_SERVER['REQUEST_METHOD']!=='GET') fail('Нужен GET-запрос.',405);
-        reply(['leads'=>query('SELECT id,service,contact,brief,url,source,status,created_at,updated_at FROM em_leads ORDER BY created_at ASC,id ASC LIMIT 1000')->fetchAll()]);
+        reply(['leads'=>query('SELECT id,service,contact,brief,url,source,status,order_id,created_at,updated_at FROM em_leads ORDER BY created_at ASC,id ASC LIMIT 1000')->fetchAll()]);
     }
     $d=post();
     $id=filter_var($d['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
     $state=field($d,'status',20);
-    if (!$id || !in_array($state,['new','contacted','closed'],true)) fail('Проверьте статус обращения.');
+    if (!$id || !in_array($state,['new','contacted','agreed','closed'],true)) fail('Проверьте статус обращения.');
     if (!query('SELECT id FROM em_leads WHERE id=?',[$id])->fetchColumn()) fail('Обращение не найдено.',404);
     query('UPDATE em_leads SET status=? WHERE id=?',[$state,$id]);
     reply(['ok'=>true]);

@@ -5,6 +5,7 @@ require __DIR__.'/bootstrap.php';
 require_once __DIR__.'/availability.php';
 require_once __DIR__.'/leads.php';
 require_once __DIR__.'/alerts.php';
+require_once __DIR__.'/invites.php';
 try {
     $action=$_GET['action']??'status';
     if (!is_string($action)) fail('Некорректное действие.');
@@ -34,19 +35,8 @@ try {
     }
     if (!installed()) fail('Кабинет ещё настраивается.',503);
     migrate();
-    if ($action==='register') {
-        $d=post(); limit('register',5,3600);
-        $name=field($d,'name',120); $mail=email($d); $pass=password($d);
-        if (($d['consent']??false)!==true) fail('Подтвердите согласие с политикой конфиденциальности.');
-        $contact=field($d,'contact',200,false); $comment=field($d,'comment',6000,false);
-        try { query('INSERT INTO em_users (name,email,password_hash) VALUES (?,?,?)',[$name,$mail,password_hash($pass,PASSWORD_DEFAULT)]); }
-        catch (PDOException $e) { if ($e->getCode()==='23000') fail('Не удалось создать аккаунт. Попробуйте войти или восстановить пароль.',409); throw $e; }
-        $u=query('SELECT * FROM em_users WHERE email=?',[$mail])->fetch();
-        query('UPDATE em_users SET contact=?,comment=? WHERE id=?',[$contact,$comment,$u['id']]);
-        admin_alert('client:'.$u['id'],'Новый клиент зарегистрировался в ELIMORA. Откройте раздел «Клиенты».');
-        login_user($u);
-        reply(['user'=>public_user($u),'csrf'=>$_SESSION['csrf']]);
-    }
+    if ($action==='register') {post();fail('Кабинет создаётся по приглашению после обсуждения. Оставьте заявку на сайте.',409);}
+    if(in_array($action,['invite-info','invite-accept'],true)) public_invite($action);
     if ($action==='login') {
         $d=post(); $mail=email($d); $pass=$d['password']??'';
         if (!is_string($pass) || strlen($pass)>200) fail('Проверьте пароль.');
@@ -92,6 +82,8 @@ try {
     }
     if ($action==='lead-create') create_public_lead();
     $u=user();
+    if($action==='invite-create') create_invite($u);
+    if($action==='invite-renew') renew_invite($u);
     if (in_array($action,['admin-summary','client-seen','alert-settings','alert-save','alert-test','contact-save'],true)) manage_alerts($action,$u);
     if (in_array($action,['leads','lead-status'],true)) manage_public_leads($action,$u);
     if ($action==='logout') { post(); $_SESSION=[]; session_regenerate_id(true); reply(['ok'=>true]); }
@@ -209,6 +201,7 @@ try {
         reply(['received'=>$received,'complete'=>true]);
     }
     if ($action==='order') {
+        if($u['role']==='admin')query('UPDATE em_users SET admin_seen=1 WHERE id=?',[$o['user_id']]);
         $owner=query('SELECT name,email FROM em_users WHERE id=?',[$o['user_id']])->fetch();
         $o['messages']=query('SELECT m.id,m.body,m.created_at,u.name,u.role FROM em_messages m JOIN em_users u ON u.id=m.user_id WHERE m.order_id=? ORDER BY m.id',[$id])->fetchAll();
         $files=query('SELECT id,original_name,bytes,mime,category,asset_type,purpose,review_id,payment_id,user_id,created_at FROM em_files WHERE order_id=? ORDER BY id',[$id])->fetchAll();

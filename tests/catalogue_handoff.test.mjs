@@ -20,15 +20,15 @@ test('embedded prices enable service selection immediately without a catalogue n
  assert(t.nodes.get('catalogue').innerHTML.includes('data-add="logo"'));
  t.run("cart=['logo'];render();document.getElementById('cart-account').onclick()");
  assert.equal(JSON.parse(t.saved.get('elimora-order-draft')).answers.services[0].price,3500);
- assert.equal(t.run('location.href'),'account?new=1');
+ assert.equal(t.run('location.href'),'./#request');
 });
 test('selected services carry their names, prices, descriptions and calculation items into the cabinet',()=>{
  const t=setup();t.run("cart=['logo','website'];render();document.getElementById('cart-account').onclick()");
  const draft=JSON.parse(t.saved.get('elimora-order-draft'));
  assert.equal(draft.source,'catalogue');assert.equal(draft.answers.services.length,2);
- assert(draft.brief.includes('Логотип — 3'));assert(draft.brief.includes('Готовый сайт на Tilda — 90'));assert.equal(draft.answers.services.find(s=>s.id==='website').price,90000);
+ assert(draft.brief.includes('Логотип — 3'));assert(draft.brief.includes('Индивидуальный сайт — лендинг — 20'));assert.equal(draft.answers.services.find(s=>s.id==='website').price,20000);
  assert(draft.brief.includes('Состав, итоговую стоимость и сроки согласуем до оплаты'));
- assert.equal(t.run('location.href'),'account?new=1');
+ assert.equal(t.run('location.href'),'./#request');
 });
 test('availability appears after selection and remains available when editing a request',()=>{
  const t=setup();t.run('render()');

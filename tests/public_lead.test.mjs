@@ -32,7 +32,7 @@ test('every service and the homepage expose a consent-based form without an acco
   assert(page.includes('data-public-lead'),name);
   assert(page.includes('name="contact_method"'),name);
   assert(!page.includes('name="url"'),name);
-  assert(page.includes('src="public-lead.mjs?v=3"'),name);
+  assert(page.includes('src="public-lead.mjs?v=4"'),name);
   assert(page.includes('href="https://t.me/Elimorastudio"'),name);
  }
 });

@@ -21,7 +21,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def check_allowlist():
     import runpy
     public=runpy.run_path(str(ROOT/'scripts/deploy_beget.py'))['public_file']
-    for n in ['index.html','cabinet/api.php','cabinet/bootstrap.php','cabinet/workflow.php','cabinet/availability.php','cabinet/leads.php','cabinet/alerts.php','cabinet/schema.sql','cabinet/.htaccess','assets/portrait.webp']:
+    for n in ['index.html','cabinet/api.php','cabinet/bootstrap.php','cabinet/workflow.php','cabinet/availability.php','cabinet/leads.php','cabinet/alerts.php','cabinet/invites.php','cabinet/schema.sql','cabinet/.htaccess','assets/portrait.webp']:
         assert public(n),n
     for n in ['.env','elimora-config.php','scripts/elimora-config.example.php','cabinet/config.php','cabinet/uploads/private.pdf','uploads/a.pdf','../a.json','/a.json','.git/config']:
         assert not public(n),n
@@ -68,12 +68,13 @@ def integration():
             assert admin.request('install',{'key':'wrong','name':'Admin','password':'long-admin-password'})[0]==403
             assert admin.request('install',{'key':'a'*64,'name':'Admin','password':'long-admin-password'})[0]==200
             assert admin.request('install',{'key':'a'*64,'name':'Admin','password':'long-admin-password'})[0]==409
+            # Seed two legacy accounts directly into the disposable test database.
+            seed="<?php $c=require $argv[1];$pdo=new PDO('mysql:host='.$c['db_host'].';dbname='.$c['db_name'],$c['db_user'],$c['db_password']);$q=$pdo->prepare('INSERT INTO em_users (name,email,password_hash) VALUES (?,?,?)');foreach([['One','one@example.test'],['Two','two@example.test']] as $u)$q->execute([$u[0],$u[1],password_hash('eight888',PASSWORD_DEFAULT)]);"
+            seedfile=base/'seed.php';seedfile.write_text(seed);subprocess.run(['php',str(seedfile),str(base/'elimora-config.php')],check=True)
             one=Client(url);two=Client(url)
-            for client,name,mail in [(one,'One','one@example.test'),(two,'Two','two@example.test')]:
-                client.request('status')
-                status,s=client.request('register',{'name':name,'email':mail,'password':'eight888','consent':True})
-                assert status==200 and s['user']['role']=='client'
-            assert two.request('register',{'name':'Short','email':'short@example.test','password':'seven77','consent':True})[0]==400
+            for client,mail in [(one,'one@example.test'),(two,'two@example.test')]:
+                client.request('status');status,s=client.request('login',{'email':mail,'password':'eight888'});assert status==200 and s['user']['role']=='client'
+            assert two.request('register',{'name':'Short','email':'short@example.test','password':'eight888','consent':True})[0]==409
             # Anonymous enquiries require consent/CSRF, never create users or projects, and stay admin-only.
             visitor=Client(url);visitor.request('status')
             lead={'service':'creative','contact':'visitor@example.test','brief':'Need a banner <script>alert(1)</script>','url':'https://example.test','source':'visual','consent':True,'website_check':'','request_key':'b'*48}
@@ -286,6 +287,26 @@ def integration():
             assert one.request('logout',{})[0]==200
             assert one.request('orders')[0]==401
             print('Passed: ready bank invoice attachment without amount re-entry, failed uploads create no payments, public anonymous availability excludes unpaid/finished projects, five-workday planning; FIFO client queue, scheduling validation and role isolation, preserved work-start clock, grouped review asset types, private draft links and link-only approvals, brief export; payment-gated briefing, invoice and QR, versioned changes/approval, access handoff, guarded final release, private notifications, repeat project history; 8-character passwords, required company, 30-photo batch, chunk offsets and ownership, MIME validation, Word/Excel/brand files, private previews; installation lock, login, registration, CSRF, client isolation, admin access, messages, upload/download/delete, logout')
+            # A guest enquiry converts once, and the invitation grants only its own project.
+            inv={'email':'invited@example.test','name':'Invited','company':'Invited company','title':'Design','brief':'Agreed scope','kind':'design','lead_id':lead_id}
+            assert one.request('invite-create',inv)[0]==401
+            code,created=admin.request('invite-create',inv);assert code==200,created
+            iid=created['id'];token=created['url'].split('#invite=')[1]
+            assert admin.request('invite-create',inv)[1]['id']==iid
+            guest=Client(url);guest.request('status')
+            info=guest.request('invite-info',{'token':token})[1];assert info['needs_password'] is True
+            assert guest.request('invite-accept',{'token':token,'password':'eight888','consent':False})[0]==400
+            assert guest.request('invite-accept',{'token':token,'password':'short','consent':True})[0]==400
+            code,accepted=guest.request('invite-accept',{'token':token,'password':'eight888','consent':True});assert code==200,accepted
+            assert guest.request('order',extra='&id='+str(iid))[0]==200
+            assert guest.request('order',extra=suffix)[0]==404
+            assert guest.request('invite-accept',{'token':token,'password':'different888','consent':True})[0]==410
+            existing=dict(inv,email='one@example.test',lead_id=None);code,created=admin.request('invite-create',existing);assert code==200
+            token=created['url'].split('#invite=')[1]
+            alien=Client(url);alien.request('status');assert alien.request('invite-accept',{'token':token,'consent':True})[0]==401
+            assert two.request('invite-accept',{'token':token,'consent':True})[0]==401
+            assert one.request('login',{'email':'one@example.test','password':'eight888'})[0]==200
+            assert one.request('invite-accept',{'token':token,'consent':True})[0]==200
         finally:server.terminate();server.wait(timeout=10)
 
 
