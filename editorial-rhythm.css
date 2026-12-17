@@ -61,3 +61,55 @@
 .hidden-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 .cabinet-access-note .primary{margin:8px 0 15px}
 .cabinet-auth-layout .cabinet-card{min-width:0}
+
+/* A continuous, edge-to-edge studio ribbon replaces the boxed illustration. */
+.home-main{position:relative;isolation:isolate;background:radial-gradient(ellipse 75% 28% at 2% 42%,#e0f7a999,transparent 90%),radial-gradient(ellipse 80% 34% at 100% 52%,#cfb1e999,transparent 90%),linear-gradient(165deg,#f7f5f2,#f3ecf7 70%,#f8f6f0)}
+.home-main:before{content:"";position:absolute;inset:12% 0 3%;z-index:-1;pointer-events:none;background:url('assets/flow-ribbon.svg') 50% 40%/max(1700px,125vw) auto repeat-y;opacity:.34;mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent)}
+.home-main .material-lab:before{content:none}
+.home-main .design-application,.home-main .material-lab,.home-main .process-lab,.home-main .world-preview{background:transparent!important}
+.home-main .material-lab{isolation:isolate;overflow:visible}
+.home-main .material-lab .studio-scenery{overflow:visible;contain:none}
+.home-main .material-lab .studio-object{opacity:.09}
+.home-main .process-lab{isolation:isolate;overflow:visible}
+.home-main .process-lab .studio-object{opacity:.1}
+.home-main .design-application:after,.home-main .material-lab:after,.home-main .process-lab:after{content:"";position:absolute;inset:auto -12vw -10vw auto;width:min(78vw,1100px);height:380px;z-index:-1;pointer-events:none;background:url('assets/flow-ribbon.svg') center/contain no-repeat;opacity:.42;transform:rotate(-8deg);mask-image:radial-gradient(ellipse,#000 25%,transparent 73%)}
+.home-main .material-lab:after{inset:-170px auto auto -14vw;transform:rotate(170deg);opacity:.28}
+.home-main .process-lab:after{inset:-130px -10vw auto auto;transform:rotate(-12deg);opacity:.33}
+@media (prefers-reduced-motion:no-preference){
+ .home-main:before{animation:ribbon-travel 28s ease-in-out infinite alternate}
+ .home-main .design-application:after,.home-main .material-lab:after,.home-main .process-lab:after{animation:ribbon-breathe 15s ease-in-out infinite alternate}
+ .home-main .material-lab:after{animation-delay:-5s}.home-main .process-lab:after{animation-delay:-9s}
+ .lab-stage .lab-visual img{transition:transform .65s cubic-bezier(.2,.8,.2,1)}.lab-tabs:has(button:focus-visible)~.lab-stage .lab-visual img,.lab-stage:hover .lab-visual img{transform:translateY(-9px) rotate(2deg) scale(1.035)}
+ .process-detail{transition:transform .5s ease,box-shadow .5s ease}.process-detail:hover{transform:translateY(-7px);box-shadow:0 25px 55px #4f236521}
+}
+@keyframes ribbon-travel{to{background-position:53% 46%}}
+@keyframes ribbon-breathe{to{transform:translate3d(-28px,20px,0) rotate(-4deg);opacity:.53}}
+/* Compact admin actions: the status control and save button share one baseline. */
+.lead-card{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:clamp(20px,2.4vw,32px)!important}
+.lead-card>h3{margin:12px 0 14px}.lead-card>.lead-contact{margin:0 0 14px}.lead-card>.cabinet-brief{margin:0 0 8px}
+.lead-card>small{margin:3px 0 18px}.lead-card .lead-invite{margin:2px 0 22px}
+.lead-card .lead-invite .primary{font-size:15px;padding:12px 18px;min-height:44px;box-shadow:none}
+.lead-card form.cabinet-actions{display:flex;align-items:flex-end;justify-content:center;gap:12px;width:100%;margin:0;padding:17px 0 0;border-top:1px solid #8e62bf27;flex-wrap:wrap}
+.lead-card form.cabinet-actions label{width:200px;max-width:100%;min-width:0;margin:0;font-size:15px}
+.lead-card form.cabinet-actions select{height:46px;margin:6px 0 0;padding:9px 14px;font-size:15px}
+.lead-card form.cabinet-actions button{height:46px;min-height:46px;padding:9px 19px;margin:0;font-size:15px;box-shadow:none}
+.lead-card form.cabinet-actions .form-error{flex-basis:100%;text-align:center;margin:0}
+.discussion-card #message-form{margin-top:20px}
+.discussion-card #message-form textarea{min-height:110px;max-height:230px}
+.discussion-card #message-form .primary{font-size:15px;padding:11px 20px;min-height:44px;min-width:0;width:auto;margin:15px 0 0;box-shadow:none}
+.discussion-card #message-form + .cabinet-help{margin:18px 0 0;font-size:13px}
+@media(max-width:700px){.home-main:before{background-size:1200px auto;opacity:.25}.home-main .design-application:after,.home-main .material-lab:after,.home-main .process-lab:after{width:950px;opacity:.18}.lead-card form.cabinet-actions{justify-content:flex-start}.lead-card form.cabinet-actions label{width:min(100%,240px)}}
+@media(prefers-reduced-motion:reduce){.home-main:before,.home-main .design-application:after,.home-main .material-lab:after,.home-main .process-lab:after{animation:none!important}}
+/* Full-bleed canvas at browser zoom levels; content may stay in its reading column. */
+.home-main{background:transparent!important}
+.home-main:before{inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);background:radial-gradient(ellipse 75% 28% at 2% 42%,#e0f7a999,transparent 90%),radial-gradient(ellipse 80% 34% at 100% 52%,#cfb1e999,transparent 90%),url('assets/flow-ribbon.svg') 50% 40%/max(1700px,125vw) auto repeat-y,linear-gradient(165deg,#f7f5f2,#f3ecf7 70%,#f8f6f0);opacity:1;mask-image:none}
+@media (prefers-reduced-motion:no-preference){.home-main:before{animation:canvas-travel 26s ease-in-out infinite alternate}}
+@keyframes canvas-travel{to{background-position:0 0,0 0,54% 46%,0 0}}
+/* Scroll choreography: content passes in front of the flowing background. */
+@media (prefers-reduced-motion:no-preference){
+ .home-main .material-lab .lab-stage,.home-main .process-lab .process-detail,.home-main .world-preview .preview-images{opacity:.65;transform:translateY(45px) scale(1.055);filter:blur(3px);transition:opacity .85s ease,transform 1s cubic-bezier(.16,.75,.19,1),filter .85s ease}
+ .home-main .material-lab.scene-entered .lab-stage,.home-main .process-lab.scene-entered .process-detail,.home-main .world-preview.scene-entered .preview-images{opacity:1;transform:none;filter:none}
+ .home-main .process-lab .cabinet-benefits li{opacity:.5;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease}
+ .home-main .process-lab.scene-entered .cabinet-benefits li{opacity:1;transform:none}
+ .home-main .process-lab.scene-entered .cabinet-benefits li:nth-child(2){transition-delay:.09s}.home-main .process-lab.scene-entered .cabinet-benefits li:nth-child(3){transition-delay:.18s}.home-main .process-lab.scene-entered .cabinet-benefits li:nth-child(4){transition-delay:.27s}
+}
