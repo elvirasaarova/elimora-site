@@ -2,18 +2,20 @@
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const timing={duration:630,easing:'cubic-bezier(.16,1,.3,1)'};
  const scenes=[];
+ const letters=document.querySelectorAll(".hero .letter-world image");
  const bind=(selector,draw)=>{
   const el=document.querySelector(selector);
   if(el)scenes.push({el,draw});
  };
  // The photographs pan inside the letter masks without moving the wordmark.
  bind('.hero', (el,p)=>{
-  el.querySelectorAll('.letter-world image').forEach((img,i)=>{
+  letters.forEach((img,i)=>{
    img.style.transform=reduce.matches?'':`translateY(${(i%2?1:-1)*p*6}%) scale(${1+p*.18})`;
   });
  });
  bind('.site-stack',(el,p)=>{
   const [rear,middle,front]=el.children;
+  if(!front)return;
   rear.style.transform=reduce.matches?'':`translate3d(-5%,${-8-p*22}%,-75px) rotate(${-2-p*10}deg)`;
   middle.style.transform=reduce.matches?'':`translate3d(12%,${8+p*20}%,-52px) rotate(${3+p*9}deg)`;
   front.style.transform=reduce.matches?'':`rotateY(${-14+p*14}deg) rotateZ(${4-p*4}deg)`;
@@ -33,10 +35,14 @@
    requestAnimationFrame(()=>{
     pending=false;
     const rects=scenes.map(({el})=>el.getBoundingClientRect());
-    scenes.forEach(({el,draw},i)=>{
+    scenes.forEach((scene,i)=>{
+     const {el,draw}=scene;
      const {top,height}=rects[i];
      const position=el.matches('.hero') ? -top/height : (innerHeight-top)/(innerHeight*.8);
-     draw(el,Math.max(0,Math.min(1,position)));
+     const progress=Math.max(0,Math.min(1,position));
+     if(scene.last===progress && scene.width===innerWidth && scene.reduced===reduce.matches)return;
+     Object.assign(scene,{last:progress,width:innerWidth,reduced:reduce.matches});
+     draw(el,progress);
     });
    });
   }

@@ -55,6 +55,7 @@ if __name__=='__main__':
  snap('mobilehome')
  p.locator('.menu-toggle').click()
  p.locator('.contact-icons a').last.click()
+ p.wait_for_timeout(300)
  assert p.locator('[name=contact_method]').input_value()=='max'
  goto('websites',1440)
  snap('sites')

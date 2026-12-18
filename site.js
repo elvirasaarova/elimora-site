@@ -126,7 +126,7 @@ function chooseMax(){
 }
 if(preferred){
  for(const link of [contactList.lastElementChild,messengerPanel.lastElementChild]){
-  link.addEventListener('click',event=>{event.preventDefault();messenger.open=false;requestAnimationFrame(chooseMax)});
+  link.addEventListener('click',event=>{event.preventDefault();messenger.open=false;chooseMax()});
  }
  if(new URLSearchParams(location.search).get('reply')==='max')addEventListener('load',()=>requestAnimationFrame(chooseMax),{once:true});
 }
