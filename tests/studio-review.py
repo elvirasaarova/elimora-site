@@ -16,63 +16,24 @@ def snap(name,sel=None):
  if sel:p.locator(sel).first.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
  p.wait_for_timeout(200)
  p.screenshot(path='/tmp/studio_'+name+'.jpg',quality=78)
-if __name__=='__main__':
- goto('index')
- snap('home')
- snap('lab','.lab-stage')
- p.locator('.format-turn').last.click()
- p.wait_for_timeout(700)
- snap('lab2')
- for w in [2400,1920,1366,1280,1251,1190,1024,840,768,701,390,320]:
-  p.set_viewport_size({'width':w,'height':850})
-  p.wait_for_timeout(80)
-  print(w,p.evaluate("""()=>[document.documentElement.scrollWidth,...['.site-header','.wordmark','.contact-icons','.header-action'].map(s=>{let b=document.querySelector(s).getBoundingClientRect();return [b.x,b.y,b.width,b.height].map(Math.round)})]"""))
-  if w==2400:snap('wide','.process-lab')
-  if w==390:
-   p.evaluate("window.scrollTo({top:0,behavior:'instant'})")
-   p.locator('.menu-toggle').click()
-   snap('mobile')
-   p.locator('.contact-icons a').last.click()
-   p.wait_for_timeout(950)
-   snap('max')
-   snap('smalllab','.lab-visual')
- goto('individualnye-sayty')
- snap('web')
- p.locator('[data-capability=calendar]').click()
- snap('calendar','.capability-deck')
- goto('individualnye-sayty',390,844)
- snap('webmobile')
- goto('maps')
- snap('map','.profile-gallery')
- for reduced in ['reduce','no-preference']:
-  p.emulate_media(reduced_motion=reduced)
-  goto('index',1280,850)
-  p.locator('[data-example="creative"]').click()
-  snap('start'+reduced)
-  print(reduced,p.locator('#example-image').evaluate('(e)=>[e.alt,e.getAnimations().length]'))
-  snap(reduced,'.lab-visual')
- goto('index',390,844)
- snap('mobilehome')
- p.locator('.menu-toggle').click()
- p.locator('.contact-icons a').last.click()
- p.wait_for_timeout(300)
- assert p.locator('[name=contact_method]').input_value()=='max'
- goto('websites',1440)
- snap('sites')
- goto('index',1440)
- p.locator('[aria-controls=projects-submenu]').click()
- snap('projects')
- goto('index',1440)
- p.locator('.messenger-widget summary').click()
- snap('widget')
- goto('index',1440)
- snap('quiz','.task-choices')
- goto('account',1150)
- import re
- src=Path('cabinet.js').read_text()
- lead=src.split('<article class="cabinet-card lead-card">')[1].split('</article>')[0]
- form=src.split('<form id="message-form">')[1].split('</section>')[0]
- content='<article class="cabinet-card lead-card"><span class="cabinet-badge">Обсуждаем</span><h3>Яндекс Карты</h3><div class="lead-invite"><button class="primary">Создать проект и приглашение</button></div><form class="cabinet-actions"><label>Статус обращения<select><option>Обсуждаем</option></select></label><button class="secondary">Сохранить</button></form></article><section class="cabinet-card discussion-card"><form id="message-form">'+form+'</section>'
- p.locator('#cabinet-root').evaluate('(e,h)=>e.innerHTML=h',content)
- snap('cabinet','#cabinet-root')
- browser.close()
+
+for width in [1440,390,2400]:
+ goto('index',width,820)
+ assert p.locator('.flow-divider canvas').count()==2
+ for i in [0,1]:
+  c=p.locator('.flow-divider canvas').nth(i)
+  c.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
+  p.wait_for_timeout(250)
+  box=c.bounding_box()
+  print("WIDTH",width,box)
+  assert abs(box['width']-width)<=1 and abs(box['x'])<=1
+  assert p.evaluate("document.documentElement.scrollWidth") == width
+  a=c.screenshot()
+  p.wait_for_timeout(450)
+  b=c.screenshot(path='/tmp/studio_w'+str(width)+'_'+str(i)+'.jpg')
+  assert a!=b
+  p.emulate_media(reduced_motion='reduce')
+  p.wait_for_timeout(120)
+  assert c.evaluate("async e=>{const a=e.toDataURL();await new Promise(r=>setTimeout(r,220));return a===e.toDataURL()}")
+  p.emulate_media(reduced_motion='no-preference')
+browser.close()
