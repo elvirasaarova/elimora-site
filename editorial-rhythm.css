@@ -1,118 +1,89 @@
-/* ELIMORA: restrained editorial motion, layered over the existing page design. */
 .cabinet-auth-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.8fr);gap:clamp(24px,4vw,70px);align-items:center}
-.cabinet-access-note{position:relative;padding:clamp(22px,3vw,42px);border-left:2px solid #c8ef77;max-width:520px}
-.cabinet-access-note:before{content:"";position:absolute;inset:auto 0 0 auto;width:58%;height:100%;border:1px solid #8e53c738;border-radius:48% 52% 42% 58%;transform:rotate(-25deg);pointer-events:none}
+.cabinet-access-note{position:relative;padding:clamp(22px,3vw,42px);max-width:520px}
 .cabinet-access-note h2{font-size:clamp(26px,3vw,42px);line-height:1.05;letter-spacing:-.04em;margin:22px 0}
 .cabinet-access-note p{font-size:16px;line-height:1.65;max-width:42ch;color:#554461}
 .cabinet-access-note p:last-child{font-size:14px;color:#6b5b75}
-/* A cropped, asymmetric brand contour sits behind meaningful content. */
-.creative-web-hero,.capability-stage,.profile-showroom,.world-preview{isolation:isolate}
-.creative-web-hero:before,.capability-stage:before,.profile-showroom:before,.world-preview:before{content:"";position:absolute;pointer-events:none;z-index:-1;border:clamp(22px,5vw,76px) solid #a56de838;border-left-color:#d6f296a3;border-bottom-color:#b67fe128;width:clamp(260px,41vw,700px);aspect-ratio:1;border-radius:46% 54% 37% 63%;transform:translate3d(0,0,0) rotate(-23deg)}
-.creative-web-hero:before{right:-15%;top:-20%;opacity:.7}
-.capability-stage:before{left:-22%;top:14%;opacity:.5}
-.profile-showroom:before{right:-24%;top:-18%;opacity:.42}
-.world-preview:before{right:-20%;bottom:-27%;opacity:.4}
-/* The same contour travels gently through the site, then stays still for reading. */
-@media (prefers-reduced-motion:no-preference){
- .creative-web-hero:before,.capability-stage:before,.profile-showroom:before,.world-preview:before{animation:brand-contour 16s ease-in-out infinite alternate}
- .editorial-reveal{opacity:0;transform:translate3d(0,25px,0);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
- .editorial-reveal.is-visible{opacity:1;transform:none}
- .capability-stage [data-capability-panel]:not([hidden]){animation:panel-arrive .45s ease both}
-}
-@keyframes brand-contour{to{transform:translate3d(22px,-18px,0) rotate(-10deg)}}
-@keyframes panel-arrive{from{opacity:.55;transform:translateY(12px)}to{opacity:1;transform:none}}
-/* Mobile keeps the atmosphere but leaves controls and copy unobstructed. */
-@media(max-width:700px){.cabinet-auth-layout{grid-template-columns:1fr;gap:18px}.cabinet-access-note{padding:10px 8px 8px 18px}.cabinet-access-note:before{display:none}.creative-web-hero:before,.capability-stage:before,.profile-showroom:before,.world-preview:before{width:280px;border-width:22px;right:-170px;left:auto;opacity:.28}.editorial-reveal{transform:none}}
-
-/* The homepage is one continuous canvas: no hard gradient seam between chapters. */
-.home-main{background:radial-gradient(ellipse 75% 22% at 8% 48%,#dafa8b55,transparent 82%),radial-gradient(ellipse 90% 30% at 95% 55%,#cda2ef52,transparent 83%),radial-gradient(ellipse 70% 22% at 20% 84%,#d9b8ed55,transparent 85%)}
-.home-main .design-application,.home-main .world-preview{background:transparent}
-.home-main .material-lab:before{inset:-130px -8vw -160px;background:url('assets/digital-form.webp') right 15% / min(780px,65vw) auto no-repeat;opacity:.24;filter:saturate(.8);z-index:-1}
-.home-main .process-lab{background:radial-gradient(ellipse 55% 60% at 94% 60%,#c4f46f3d,transparent 80%)}
-.home-main .project-studio:before{animation:network-drift 28s ease-in-out infinite alternate}
-@keyframes network-drift{to{background-position:center,48% 60px,80% 10%}}
-/* A real preview moves in depth as the visitor explores; text and controls stay still. */
-@media (prefers-reduced-motion:no-preference){
- .task-choice{animation:scene-rise .8s cubic-bezier(.16,.75,.22,1) both}
- .task-choice:nth-child(2){animation-delay:.11s}.task-choice:nth-child(3){animation-delay:.22s}
- .task-choice .task-art img{transition:transform .65s cubic-bezier(.2,.8,.2,1),filter .65s;filter:drop-shadow(0 14px 18px #30184a22)}
- .task-choice:hover .task-art img{transform:translateY(-13px) rotate(-5deg) scale(1.05);filter:drop-shadow(0 25px 24px #30184a33)}
- .task-choice:nth-child(2):hover .task-art img{transform:translateY(-13px) rotate(2deg) scale(1.05)}
- .creative-web-hero .web-hero-preview{animation:preview-breathe 9s ease-in-out infinite alternate;transform-origin:center 85%;filter:drop-shadow(0 32px 32px #0f092388)}
- .capability-card:not([hidden]){animation:deck-switch .7s cubic-bezier(.18,.75,.18,1) both!important;transform-origin:70% 80%;backface-visibility:hidden}
- .capability-card:not([hidden])> :is(h3,p,.quiz-preview,.calendar-preview,.cabinet-preview,.proof-lettering){animation:scene-rise .65s ease both}
- .capability-card:not([hidden])> :is(.quiz-preview,.calendar-preview,.cabinet-preview,.proof-lettering){animation-delay:.12s}
-}
-@keyframes scene-rise{from{opacity:0;transform:translateY(35px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes preview-breathe{to{transform:translateY(-16px) rotate(-1deg) rotateY(-5deg) scale(1.02)}}
-@keyframes deck-switch{from{opacity:0;clip-path:inset(0 70% 0 0);transform:perspective(1000px) translateX(45px) rotateY(-9deg) scale(.94)}to{opacity:1;clip-path:inset(0 0 0 0);transform:perspective(1000px) translateX(0) rotateY(0) scale(1)}}
-/* Clear messenger grouping instead of two isolated icons. */
-.header-contact{position:relative;flex:none}
-.header-contact summary{display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;padding:10px 13px;border:1px solid #a477ce66;border-radius:22px;background:#fff9;color:#43205f;font:600 14px/1.2 Arial,sans-serif;white-space:nowrap}
-.header-contact summary::-webkit-details-marker{display:none}.header-contact summary span{color:#7b38c7}
-.header-contact-list{position:absolute;top:calc(100% + 10px);right:0;width:235px;z-index:95;background:#fff;border:1px solid #d5c4e6;border-radius:18px;padding:8px;box-shadow:0 18px 35px #28143727}
-.header-contact-list a,.header-contact-list button,.messenger-widget nav a,.messenger-widget nav button{display:flex;align-items:center;gap:12px;width:100%;padding:12px!important;border:0;border-radius:12px;background:none;color:#281437;text-decoration:none;text-align:left;font:500 15px/1.35 Arial,sans-serif;cursor:pointer;box-sizing:border-box}
-.header-contact-list a:hover,.header-contact-list button:hover,.messenger-widget nav button:hover{background:#eff8d7}
-.header-contact-list svg,.messenger-widget nav svg{width:22px;height:22px;flex:none;fill:currentColor;color:#7835cd}
-.header-contact-list svg path[fill="none"],.messenger-widget nav svg path[fill="none"]{fill:none}
-.header-contact summary:focus-visible,.header-contact-list :focus-visible,.messenger-widget nav :focus-visible{outline:2px solid #7835cd;outline-offset:2px}
-@media(max-width:700px){.home-main .material-lab:before{background-size:520px auto;background-position:right center;opacity:.14}.header-contact summary{font-size:13px;padding:9px 11px}.header-contact-list{right:auto;left:0}.creative-web-hero .web-hero-preview{animation:none}.task-choice .task-art img{transition:none}}
-@media(prefers-reduced-motion:reduce){.home-main .project-studio:before,.creative-web-hero .web-hero-preview,.task-choice,.capability-card{animation:none!important}}
 .hidden-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 .cabinet-access-note .primary{margin:8px 0 15px}
 .cabinet-auth-layout .cabinet-card{min-width:0}
-
-/* A continuous, edge-to-edge studio ribbon replaces the boxed illustration. */
-.home-main{position:relative;isolation:isolate;background:radial-gradient(ellipse 75% 28% at 2% 42%,#e0f7a999,transparent 90%),radial-gradient(ellipse 80% 34% at 100% 52%,#cfb1e999,transparent 90%),linear-gradient(165deg,#f7f5f2,#f3ecf7 70%,#f8f6f0)}
-.home-main:before{content:"";position:absolute;inset:12% 0 3%;z-index:-1;pointer-events:none;background:url('assets/flow-ribbon.svg') 50% 40%/max(1700px,125vw) auto repeat-y;opacity:.34;mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent)}
-.home-main .material-lab:before{content:none}
-.home-main .design-application,.home-main .material-lab,.home-main .process-lab,.home-main .world-preview{background:transparent!important}
-.home-main .material-lab{isolation:isolate;overflow:visible}
-.home-main .material-lab .studio-scenery{overflow:visible;contain:none}
-.home-main .material-lab .studio-object{opacity:.09}
-.home-main .process-lab{isolation:isolate;overflow:visible}
-.home-main .process-lab .studio-object{opacity:.1}
-.home-main .design-application:after,.home-main .material-lab:after,.home-main .process-lab:after{content:"";position:absolute;inset:auto -12vw -10vw auto;width:min(78vw,1100px);height:380px;z-index:-1;pointer-events:none;background:url('assets/flow-ribbon.svg') center/contain no-repeat;opacity:.42;transform:rotate(-8deg);mask-image:radial-gradient(ellipse,#000 25%,transparent 73%)}
-.home-main .material-lab:after{inset:-170px auto auto -14vw;transform:rotate(170deg);opacity:.28}
-.home-main .process-lab:after{inset:-130px -10vw auto auto;transform:rotate(-12deg);opacity:.33}
-@media (prefers-reduced-motion:no-preference){
- .home-main:before{animation:ribbon-travel 28s ease-in-out infinite alternate}
- .home-main .design-application:after,.home-main .material-lab:after,.home-main .process-lab:after{animation:ribbon-breathe 15s ease-in-out infinite alternate}
- .home-main .material-lab:after{animation-delay:-5s}.home-main .process-lab:after{animation-delay:-9s}
- .lab-stage .lab-visual img{transition:transform .65s cubic-bezier(.2,.8,.2,1)}.lab-tabs:has(button:focus-visible)~.lab-stage .lab-visual img,.lab-stage:hover .lab-visual img{transform:translateY(-9px) rotate(2deg) scale(1.035)}
- .process-detail{transition:transform .5s ease,box-shadow .5s ease}.process-detail:hover{transform:translateY(-7px);box-shadow:0 25px 55px #4f236521}
+@media(max-width:700px){.cabinet-auth-layout{grid-template-columns:1fr;gap:16px}.cabinet-access-note{padding:16px}}
+/* Paper across the window, independently of the reading column. */
+body.studio-home{
+ background-color:var(--paper);
+ background-image:radial-gradient(ellipse 75% 14% at 100% 6%,#d2b4fb85,transparent),
+ radial-gradient(ellipse 70% 22% at 0% 32%,#d2fa4240,transparent),
+ radial-gradient(ellipse 72% 21% at 100% 55%,#cfb1e999,transparent),
+ radial-gradient(ellipse 70% 18% at 0% 78%,#d2b4fb85,transparent),
+ radial-gradient(ellipse 70% 14% at 100% 90%,#d2fa4240,transparent);
+ overflow-x:clip
 }
-@keyframes ribbon-travel{to{background-position:53% 46%}}
-@keyframes ribbon-breathe{to{transform:translate3d(-28px,20px,0) rotate(-4deg);opacity:.53}}
-/* Compact admin actions: the status control and save button share one baseline. */
-.lead-card{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:clamp(20px,2.4vw,32px)!important}
-.lead-card>h3{margin:12px 0 14px}.lead-card>.lead-contact{margin:0 0 14px}.lead-card>.cabinet-brief{margin:0 0 8px}
-.lead-card>small{margin:3px 0 18px}.lead-card .lead-invite{margin:2px 0 22px}
-.lead-card .lead-invite .primary{font-size:15px;padding:12px 18px;min-height:44px;box-shadow:none}
-.lead-card form.cabinet-actions{display:flex;align-items:flex-end;justify-content:center;gap:12px;width:100%;margin:0;padding:17px 0 0;border-top:1px solid #8e62bf27;flex-wrap:wrap}
-.lead-card form.cabinet-actions label{width:200px;max-width:100%;min-width:0;margin:0;font-size:15px}
-.lead-card form.cabinet-actions select{height:46px;margin:6px 0 0;padding:9px 14px;font-size:15px}
-.lead-card form.cabinet-actions button{height:46px;min-height:46px;padding:9px 19px;margin:0;font-size:15px;box-shadow:none}
-.lead-card form.cabinet-actions .form-error{flex-basis:100%;text-align:center;margin:0}
-.discussion-card #message-form{margin-top:20px}
-.discussion-card #message-form textarea{min-height:110px;max-height:230px}
-.discussion-card #message-form .primary{font-size:15px;padding:11px 20px;min-height:44px;min-width:0;width:auto;margin:15px 0 0;box-shadow:none}
-.discussion-card #message-form + .cabinet-help{margin:18px 0 0;font-size:13px}
-@media(max-width:700px){.home-main:before{background-size:1200px auto;opacity:.25}.home-main .design-application:after,.home-main .material-lab:after,.home-main .process-lab:after{width:950px;opacity:.18}.lead-card form.cabinet-actions{justify-content:flex-start}.lead-card form.cabinet-actions label{width:min(100%,240px)}}
-@media(prefers-reduced-motion:reduce){.home-main:before,.home-main .design-application:after,.home-main .material-lab:after,.home-main .process-lab:after{animation:none!important}}
-/* Full-bleed canvas at browser zoom levels; content may stay in its reading column. */
-.home-main{background:transparent!important}
-.home-main:before{inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);background:radial-gradient(ellipse 75% 28% at 2% 42%,#e0f7a999,transparent 90%),radial-gradient(ellipse 80% 34% at 100% 52%,#cfb1e999,transparent 90%),url('assets/flow-ribbon.svg') 50% 40%/max(1700px,125vw) auto repeat-y,linear-gradient(165deg,#f7f5f2,#f3ecf7 70%,#f8f6f0);opacity:1;mask-image:none}
-@media (prefers-reduced-motion:no-preference){.home-main:before{animation:canvas-travel 26s ease-in-out infinite alternate}}
-@keyframes canvas-travel{to{background-position:0 0,0 0,54% 46%,0 0}}
-/* Scroll choreography: content passes in front of the flowing background. */
-@media (prefers-reduced-motion:no-preference){
- .home-main .material-lab .lab-stage,.home-main .process-lab .process-detail,.home-main .world-preview .preview-images{opacity:.65;transform:translateY(45px) scale(1.055);filter:blur(3px);transition:opacity .85s ease,transform 1s cubic-bezier(.16,.75,.19,1),filter .85s ease}
- .home-main .material-lab.scene-entered .lab-stage,.home-main .process-lab.scene-entered .process-detail,.home-main .world-preview.scene-entered .preview-images{opacity:1;transform:none;filter:none}
- .home-main .process-lab .cabinet-benefits li{opacity:.5;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease}
- .home-main .process-lab.scene-entered .cabinet-benefits li{opacity:1;transform:none}
- .home-main .process-lab.scene-entered .cabinet-benefits li:nth-child(2){transition-delay:.09s}.home-main .process-lab.scene-entered .cabinet-benefits li:nth-child(3){transition-delay:.18s}.home-main .process-lab.scene-entered .cabinet-benefits li:nth-child(4){transition-delay:.27s}
+.home-main :is(.design-application,.world-preview,.material-lab,.process-lab){background:none}
+.home-main .studio-scenery{mask-image:linear-gradient(transparent,#000 20%,#000 76%,transparent)}
+.home-main .project-studio:before{left:50%;right:auto;width:var(--viewport-width,100%);transform:translateX(-50%);border-radius:0;background-repeat:no-repeat;background-size:auto,cover,auto;mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.home-main .project-studio:after,.home-main .material-lab:before{content:none}
+.home-main .hero-letter{animation:none}
+.home-main .hero-letter image,.letter-world-mobile image{transform-box:fill-box;transform-origin:center}
+.home-main .hero-baseline .hero-cta{box-shadow:var(--lift)}
+.home-main .lab-stage,.home-main .lab-stage:has([src*="cafe-kpop-01"]){
+ grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;
+ background:none;box-shadow:none;backdrop-filter:none;border:0;padding:24px 0;gap:clamp(24px,4vw,64px)
 }
-/* Keep the signature hero legible; let the ribbon appear as a chapter transition only. */
-.home-main:before{background:radial-gradient(ellipse 75% 28% at 2% 42%,#e0f7a999,transparent 90%),radial-gradient(ellipse 80% 34% at 100% 52%,#cfb1e999,transparent 90%),linear-gradient(165deg,#f7f5f2,#f3ecf7 70%,#f8f6f0);animation:none!important}
-.home-main .design-application:after,.home-main .material-lab:after,.home-main .process-lab:after{opacity:.22;mask-image:radial-gradient(ellipse,#000 13%,transparent 68%)}
+.home-main .lab-stage .lab-visual{
+ position:relative;perspective:1150px;isolation:isolate;align-items:center;
+ height:clamp(360px,35vw,510px);background:none;min-width:0
+}
+.lab-stage .lab-visual img[data-slot]{
+ position:absolute;inset:0;margin:auto;max-width:76%;width:auto;height:auto;max-height:100%;border-radius:12px;
+ transition:transform var(--scene-time) var(--ease-studio),opacity .38s;pointer-events:none;
+ transform:translateZ(-330px) scale(.5);opacity:0;filter:none
+}
+.lab-stage .lab-visual img[data-slot=front]{opacity:1;z-index:3;transform:none;box-shadow:var(--lift)}
+.lab-stage .lab-visual img[data-slot=prev],.lab-stage .lab-visual img[data-slot=next]{
+ z-index:1;opacity:.56;max-width:50%;transform:translate3d(var(--side),0,-180px) rotateY(var(--turn)) scale(.78)
+}
+.lab-visual [data-slot=prev]{--side:-61%;--turn:38deg}
+.lab-visual [data-slot=next]{--side:61%;--turn:-38deg}
+.lab-visual .format-turn{
+ position:absolute;bottom:0;left:0;z-index:4;width:var(--control);height:var(--control);padding:0;
+ display:grid;place-items:center;border:1px solid var(--lav);border-radius:50%;background:var(--sheet);color:var(--ink)
+}
+.lab-visual .format-turn:last-child{left:auto;right:0}
+.format-turn .ui-arrow{width:20px;height:20px;margin:0}
+.lab-visual .format-turn:is(:hover,:focus-visible){background:var(--lime)}
+.lab-caption{min-width:0}
+.home-main .lab-tabs{flex-wrap:wrap}
+.home-main .process-entry{gap:20px;align-items:center;flex-wrap:wrap}
+.site-stack{position:relative;grid-column:2;grid-row:1/5;min-width:0;align-self:center;perspective:1200px;margin:12% 0}
+.creative-web-hero .site-stack .web-hero-preview{animation:none;transform:rotateY(-10deg) rotateZ(3deg);margin:0;box-shadow:var(--lift)}
+.site-stack>img{width:89%;height:90%;object-fit:cover;object-position:top;position:absolute;top:5%;left:5%;border-radius:20px;transform:translate3d(-5%,-23%,-75px) rotate(-8deg)}
+.site-stack>img:nth-child(2){transform:translate3d(12%,19%,-52px) rotate(9deg)}
+.capability-deck{perspective:1200px}
+.capability-deck .capability-card{box-shadow:var(--lift);animation:none}
+.capability-controls,.calendar-days{gap:12px;flex-wrap:wrap}
+@media(max-width:900px){
+ .site-stack{grid-column:1;grid-row:auto;width:90%;max-width:520px;justify-self:center;margin:20% 0 15%}
+ .home-main .lab-stage,.home-main .lab-stage:has([src*="cafe-kpop-01"]){grid-template-columns:minmax(0,1fr)}
+ .home-main .lab-stage .lab-visual{height:clamp(265px,80vw,380px)}
+ .home-main .lab-tabs{gap:var(--unit)}
+ .home-main .lab-tabs button{font-size:14px;padding:10px 12px}
+ .home-main .process-entry{gap:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .lab-stage .lab-visual img[data-slot=front]{animation:turn-front var(--scene-time) var(--ease-studio)}
+ @keyframes turn-front{from{clip-path:inset(0 22% 0 0 round 12px)}to{clip-path:inset(0 round 12px)}}
+}
+.cabinet-page .lead-card{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:20px;min-width:0}
+.cabinet-page .lead-card>:is(h3,p,small,.lead-invite,.cabinet-badge,.cabinet-brief){margin:0;max-width:100%;overflow-wrap:anywhere}
+.lead-card .lead-contact{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.cabinet-page .lead-card form.cabinet-actions{display:flex;align-items:end;justify-content:center;flex-wrap:wrap;gap:12px;width:100%;border-top:1px solid var(--line);padding-top:16px;margin:4px 0 0}
+.cabinet-page .lead-card form.cabinet-actions label{display:grid;gap:var(--unit);font-size:var(--control-type);margin:0;flex:0 1 190px}
+.cabinet-page .lead-card :is(.lead-invite .primary,.cabinet-actions button,.cabinet-actions select),.cabinet-page .discussion-card #message-form .primary{
+ font-size:var(--control-type);line-height:1.3;padding:10px 16px;min-height:var(--control);height:auto;margin:0;box-shadow:none;min-width:0;width:auto;flex-grow:0;justify-self:start
+}
+.cabinet-page .lead-card .cabinet-actions select{height:var(--control);width:100%}
+.cabinet-page .lead-card .form-error{flex-basis:100%}
+.cabinet-page .discussion-card #message-form{display:grid;gap:16px;margin:16px 0}
+.discussion-card #message-form label,.discussion-card #message-form+.cabinet-help{margin:0}
+.discussion-card #message-form textarea{min-height:100px;margin-bottom:0}
+.lead-card .form-error:empty,#message-form .form-error:empty{display:none}
+@media(max-width:520px){.cabinet-page .lead-card form.cabinet-actions label{flex-basis:100%;text-align:left}.cabinet-page .lead-card .lead-invite .primary{font-size:14px;padding-inline:12px}}
