@@ -4,14 +4,14 @@ import sys
 pw=sync_playwright().start()
 browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
 p=browser.new_page(viewport={'width':1440,'height':920})
-p.set_default_timeout(2500)
+p.set_default_timeout(12000)
 p.on('pageerror',lambda e: print('ERROR',e))
 p.on('response', lambda r:print('BAD',r.status,r.url) if r.status>=400 and 'api.php' not in r.url else None)
 p.route('**/*',lambda r:r.continue_() if r.request.url.startswith('http://127.0.0.1') else r.abort())
 def goto(name,width=1440,h=920):
  p.set_viewport_size({'width':width,'height':h})
- p.goto('http://127.0.0.1:8800/'+name+'.html',wait_until='load')
- p.wait_for_timeout(120)
+ p.goto('http://127.0.0.1:8800/'+name+'.html',wait_until='domcontentloaded')
+ p.wait_for_timeout(350)
 def snap(name,sel=None):
  if sel:p.locator(sel).first.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
  p.wait_for_timeout(200)
@@ -29,6 +29,7 @@ if __name__=='__main__':
   print(w,p.evaluate("""()=>[document.documentElement.scrollWidth,...['.site-header','.wordmark','.contact-icons','.header-action'].map(s=>{let b=document.querySelector(s).getBoundingClientRect();return [b.x,b.y,b.width,b.height].map(Math.round)})]"""))
   if w==2400:snap('wide','.process-lab')
   if w==390:
+   p.evaluate("window.scrollTo({top:0,behavior:'instant'})")
    p.locator('.menu-toggle').click()
    snap('mobile')
    p.locator('.contact-icons a').last.click()
@@ -47,6 +48,7 @@ if __name__=='__main__':
   p.emulate_media(reduced_motion=reduced)
   goto('index',1280,850)
   p.locator('[data-example="creative"]').click()
+  snap('start'+reduced)
   print(reduced,p.locator('#example-image').evaluate('(e)=>[e.alt,e.getAnimations().length]'))
   snap(reduced,'.lab-visual')
  goto('index',390,844)
@@ -64,4 +66,12 @@ if __name__=='__main__':
  snap('widget')
  goto('index',1440)
  snap('quiz','.task-choices')
+ goto('account',1150)
+ import re
+ src=Path('cabinet.js').read_text()
+ lead=src.split('<article class="cabinet-card lead-card">')[1].split('</article>')[0]
+ form=src.split('<form id="message-form">')[1].split('</section>')[0]
+ content='<article class="cabinet-card lead-card"><span class="cabinet-badge">Обсуждаем</span><h3>Яндекс Карты</h3><div class="lead-invite"><button class="primary">Создать проект и приглашение</button></div><form class="cabinet-actions"><label>Статус обращения<select><option>Обсуждаем</option></select></label><button class="secondary">Сохранить</button></form></article><section class="cabinet-card discussion-card"><form id="message-form">'+form+'</section>'
+ p.locator('#cabinet-root').evaluate('(e,h)=>e.innerHTML=h',content)
+ snap('cabinet','#cabinet-root')
  browser.close()
