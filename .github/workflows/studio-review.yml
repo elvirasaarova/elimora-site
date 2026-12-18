@@ -1,0 +1,28 @@
+name: Check ELIMORA layouts
+on:
+  push:
+    branches: [review/elimora-layout-1218]
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install playwright
+      - name: Review responsive pages
+        run: |
+          python -m http.server 8800 --bind 127.0.0.1 >/dev/null 2>&1 &
+          python -u tests/studio-review.py
+      - if: always()
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import base64,subprocess
+          for p in Path('/tmp').glob('studio_*.jpg'):
+            data=subprocess.check_output(['convert',str(p),'-resize','780x540>','-quality','72','jpg:-'])
+            print('SCREEN',p.stem,base64.b64encode(data).decode())
+          PY

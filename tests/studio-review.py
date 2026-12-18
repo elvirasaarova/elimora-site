@@ -1,0 +1,52 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import sys
+pw=sync_playwright().start()
+browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+p=browser.new_page(viewport={'width':1440,'height':920})
+p.set_default_timeout(2500)
+p.on('pageerror',lambda e: print('ERROR',e))
+p.on('response', lambda r:print('BAD',r.status,r.url) if r.status>=400 and 'api.php' not in r.url else None)
+p.route('**/*',lambda r:r.continue_() if r.request.url.startswith('http://127.0.0.1') else r.abort())
+def goto(name,width=1440,h=920):
+ p.set_viewport_size({'width':width,'height':h})
+ p.goto('http://127.0.0.1:8800/'+name+'.html',wait_until='load')
+ p.wait_for_timeout(120)
+def snap(name,sel=None):
+ if sel:p.locator(sel).first.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
+ p.wait_for_timeout(200)
+ p.screenshot(path='/tmp/studio_'+name+'.jpg',quality=78)
+if __name__=='__main__':
+ goto('index')
+ snap('home')
+ snap('lab','.lab-stage')
+ p.locator('.format-turn').last.click()
+ p.wait_for_timeout(700)
+ snap('lab2')
+ for w in [2400,1920,1366,1280,1251,1190,1024,840,768,701,390,320]:
+  p.set_viewport_size({'width':w,'height':850})
+  p.wait_for_timeout(80)
+  print(w,p.evaluate("""()=>[document.documentElement.scrollWidth,...['.site-header','.wordmark','.contact-icons','.header-action'].map(s=>{let b=document.querySelector(s).getBoundingClientRect();return [b.x,b.y,b.width,b.height].map(Math.round)})]"""))
+  if w==2400:snap('wide','.process-lab')
+  if w==390:
+   p.locator('.menu-toggle').click()
+   snap('mobile')
+   p.locator('.contact-icons a').last.click()
+   p.wait_for_timeout(950)
+   snap('max')
+   snap('smalllab','.lab-visual')
+ goto('individualnye-sayty')
+ snap('web')
+ p.locator('[data-capability=calendar]').click()
+ snap('calendar','.capability-deck')
+ goto('individualnye-sayty',390,844)
+ snap('webmobile')
+ goto('maps')
+ snap('map','.profile-gallery')
+ for reduced in ['reduce','no-preference']:
+  p.emulate_media(reduced_motion=reduced)
+  goto('index',1280,850)
+  p.locator('[data-example="creative"]').click()
+  print(reduced,p.locator('#example-image').evaluate('(e)=>[e.alt,e.getAnimations().length]'))
+  snap(reduced,'.lab-visual')
+ browser.close()

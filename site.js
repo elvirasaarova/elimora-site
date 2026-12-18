@@ -75,7 +75,15 @@ new MutationObserver(records=>{
  for(const [strip,state] of strips)if(!strip.isConnected){state.cues.remove();strips.delete(strip)}
 }).observe(document.body,{childList:true,subtree:true});
 addEventListener('resize',()=>strips.forEach(state=>state.update()),{passive:true});
-document.querySelectorAll('.site-header nav a,.project-tabs a').forEach(a=>{if(a.pathname===location.pathname)a.setAttribute('aria-current','page')});
+function syncNav(){
+ const key=location.pathname+location.hash;
+ document.querySelectorAll('.site-header nav a,.project-tabs a').forEach(a=>{
+  const active=a.hash ? a.pathname+a.hash===key : a.pathname===location.pathname && !['#smu','#murom','#welcome','#works'].includes(location.hash);
+  if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+ });
+ document.querySelectorAll('.nav-projects').forEach(g=>g.classList.toggle('is-current',!!g.querySelector('[aria-current]')));
+}
+syncNav();addEventListener('hashchange',syncNav);
 document.querySelectorAll('.nav-projects').forEach(group=>{
  const toggle=group.querySelector('.nav-projects-toggle'),panel=group.querySelector('.project-submenu');
  if(panel.querySelector('[aria-current=page]'))group.classList.add('is-current');
@@ -85,22 +93,42 @@ document.querySelectorAll('.nav-projects').forEach(group=>{
  group.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){close();toggle.focus()}});
  group.addEventListener('focusout',e=>{if(!group.contains(e.relatedTarget))close()});
 });
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in-view');obs.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.material-lab,.process-lab,.world-preview,.service-row,.package,.project-series').forEach(e=>{e.classList.add('reveal');obs.observe(e)})}
-
-
 // Direct conversations stay in the header and the messenger widget.
 const messengerIcons={Telegram:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10c-1 .4-1 1 .1 1.3l4.6 1.4L18 6.5 9.7 14.4l-.3 4.7 3-3 4.8 3.6c.8.5 1.4.2 1.6-.8L22 4.2c.2-1-.3-1.6-1-1.2Z"/></svg>',WhatsApp:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M20.5 11.6a8.6 8.6 0 0 1-12.8 7.5L3 20.5l1.4-4.6a8.6 8.6 0 1 1 16.1-4.3Z"/><path d="m8 6.5 2 3-1.2 1.2c1 1.8 2 2.8 3.8 3.7l1.2-1.2 3 2c-1.2 3-4 1.2-6.3-.5C8 13 5 9 8 6.5Z"/></svg>',MAX:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M20 11.5a8 8 0 0 1-8 8H5v-6a8 8 0 1 1 15-2Z"/><path d="M7 14V8h2l3 3 3-3h2v6h-2v-3l-3 3-3-3v3Z"/></svg>'};
 const messenger=document.createElement('details');messenger.className='messenger-widget';
 const messengerTitle=document.createElement('summary');messengerTitle.setAttribute('aria-label','Написать в мессенджер');messengerTitle.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M20.5 11a8.5 8.5 0 0 1-8.5 8.5H4l1-5A8.5 8.5 0 1 1 20.5 11Z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="11" r="1"/><circle cx="16" cy="11" r="1"/></svg>';messenger.append(messengerTitle);
 const messengerPanel=document.createElement('nav');messengerPanel.setAttribute('aria-label','Связаться со студией');messenger.append(messengerPanel);document.body.append(messenger);
-const contactDetails=document.createElement('details');contactDetails.className='header-contact';
-contactDetails.innerHTML='<summary>Написать <span aria-hidden="true">⌄</span></summary><div class="header-contact-list" aria-label="Мессенджеры студии"></div>';
-document.querySelector('.site-header nav')?.append(contactDetails);
-const contactList=contactDetails.querySelector('.header-contact-list');
-function addMessenger(title,url){
- const entry=messengerIcons[title]+'<span>'+title+'</span>';
- const a=document.createElement('a');a.innerHTML=entry;a.href=url;a.target='_blank';a.rel='noopener noreferrer';messengerPanel.append(a);
- const header=a.cloneNode(true);contactList.append(header);
+const contactList=document.createElement('div');
+contactList.className='contact-icons';contactList.setAttribute('role','group');
+contactList.setAttribute('aria-label','Связаться со студией');
+header?.querySelector('nav')?.append(contactList);
+function addMessenger(title,url,label=title){
+ const a=document.createElement('a');
+ a.href=url;
+ if(title!=='MAX'){a.target='_blank';a.rel='noopener noreferrer'}
+ a.innerHTML=messengerIcons[title]+'<span>'+label+'</span>';
+ messengerPanel.append(a);
+ const icon=a.cloneNode(true);
+ icon.title=label;icon.setAttribute('aria-label',label);
+ contactList.append(icon);
 }
-addMessenger('Telegram','https://t.me/Elimorastudio');addMessenger('WhatsApp','https://wa.me/79377799350');
-const messengerStyle=document.createElement('style');messengerStyle.textContent='.messenger-widget{position:fixed;right:20px;bottom:22px;z-index:90;font:16px/1.4 Arial,sans-serif}.messenger-widget summary{cursor:pointer;background:#7835cd;color:white;border:1px solid #fff;box-shadow:0 6px 24px #28143722}.messenger-widget nav{position:absolute;right:0;min-width:240px;padding:12px;background:#fff;border:1px solid #d5c4e6;border-radius:20px;box-shadow:0 8px 30px #28143722}.messenger-widget nav a:hover{background:#eff8d7}@media(max-width:600px){.messenger-widget{right:12px;bottom:14px}}';document.head.append(messengerStyle);
+addMessenger('Telegram','https://t.me/Elimorastudio');
+addMessenger('WhatsApp','https://wa.me/79377799350');
+const preferred=document.querySelector('#request [name="contact_method"]');
+addMessenger('MAX',preferred?'#request':'./?reply=max#request','Ответить мне в MAX');
+function chooseMax(){
+ if(!preferred)return;
+ preferred.value='max';
+ preferred.dispatchEvent(new Event('change',{bubbles:true}));
+ const input=preferred.form.elements.contact;
+ input.focus({preventScroll:true});
+ input.scrollIntoView({block:'center',behavior:reducedMotion()?'instant':'smooth'});
+}
+if(preferred){
+ for(const link of [contactList.lastElementChild,messengerPanel.lastElementChild]){
+  link.addEventListener('click',event=>{event.preventDefault();messenger.open=false;requestAnimationFrame(chooseMax)});
+ }
+ if(new URLSearchParams(location.search).get('reply')==='max')addEventListener('load',()=>requestAnimationFrame(chooseMax),{once:true});
+}
+document.addEventListener('click',event=>{if(!messenger.contains(event.target))messenger.open=false});
+messenger.addEventListener('keydown',event=>{if(event.key==='Escape'){messenger.open=false;messengerTitle.focus()}});
