@@ -21,9 +21,9 @@ test('website price scopes agree with the catalogue and platform costs stay sepa
  assert(!custom.includes('id="booking-demo"'));assert(custom.includes('GitHub — место хранения кода'));
  assert(tilda.includes('6 000 ₽ / год'));assert(tilda.includes('12 000 ₽ / год'));assert(!read('websites.html').includes('90 000'));
 });
-test('public pages share a versioned intake and offer both guest enquiry and account project',()=>{
+test('public pages offer either a self-created project or direct messenger contact',()=>{
  for(const n of ['maps','websites','visual','individualnye-sayty','sayty-na-tilde','services']){
-  const s=read(n+'.html');assert.equal((s.match(/id="request"/g)||[]).length,1,n);assert(s.includes('data-public-lead'),n);assert(s.includes('service-refresh.css'),n);
+  const s=read(n+'.html');assert.equal((s.match(/id="request"/g)||[]).length,1,n);assert(s.includes('account?start=project'),n);assert(s.includes('data-consult="whatsapp"'),n);assert(s.includes('service-refresh.css'),n);
  }
  assert(!read('app.js').includes('Продолжить в кабинете'));assert(read('site.js').includes('messengerIcons'));assert(!read('site.js').includes('form.prepend(box)'));
 });

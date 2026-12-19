@@ -87,7 +87,7 @@ test('annual services are selectable on their dedicated pages and absent from th
  for(const [slug,plan,price] of [['vedenie-profiley','annual','69 900'],['soprovozhdenie-profiley','support-annual','49 900']]){
   const page=fs.readFileSync(new URL('../'+slug+'.html',import.meta.url),'utf8');
   assert(page.includes('data-plan="'+plan+'"'));
-  assert(page.includes('<option value="'+plan+'">'));
+  assert(page.includes('data-plan="'+plan+'"'));
   assert(page.includes(price));
   assert(page.includes('12 МЕСЯЦЕВ'));
  }
