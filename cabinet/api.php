@@ -6,6 +6,13 @@ require_once __DIR__.'/availability.php';
 require_once __DIR__.'/leads.php';
 require_once __DIR__.'/alerts.php';
 require_once __DIR__.'/invites.php';
+function requested_kind(array $answers): string {
+    $tasks=array_values(array_intersect(['maps','web','visual'],is_array($answers['tasks']??null)?$answers['tasks']:[]));
+    if(count($tasks)>1) return 'combined';
+    if(in_array('maps',$tasks,true)) return 'maps';
+    if(in_array('web',$tasks,true)) return 'website';
+    return 'design';
+}
 try {
     $action=$_GET['action']??'status';
     if (!is_string($action)) fail('Некорректное действие.');
@@ -48,7 +55,7 @@ try {
             db()->beginTransaction();
             query('INSERT INTO em_users (name,email,password_hash,role) VALUES (?,?,?,?)',[$name,$mail,password_hash($pass,PASSWORD_DEFAULT),'client']);
             $uid=(int)db()->lastInsertId();
-            $kind=in_array('maps',$draft['tasks']??[],true)?'maps':'design';
+            $kind=requested_kind($draft);
             query('INSERT INTO em_orders (user_id,company,title,brief,proposal,kind) VALUES (?,?,?,?,?,?)',[$uid,$company,$title,$brief,$proposal,$kind]);
             $id=(int)db()->lastInsertId(); db()->commit();
         } catch (PDOException $e) {
@@ -145,7 +152,7 @@ try {
         // Store questionnaire answers as a proposal, never as a confirmed price or invoice.
         $proposal=json_encode(['answers'=>$draft,'consent'=>'privacy-2026-10','consent_at'=>gmdate('c')],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
         query('INSERT INTO em_orders (user_id,company,title,brief,proposal) VALUES (?,?,?,?,?)',[$u['id'],$company,$title,$brief,$proposal]);
-        $id=(int)db()->lastInsertId(); $kind=in_array('maps',$draft['tasks']??[],true)?'maps':'design';query('UPDATE em_orders SET kind=? WHERE id=?',[$kind,$id]); notify_admin($id); reply(['id'=>$id]);
+        $id=(int)db()->lastInsertId(); $kind=requested_kind($draft);query('UPDATE em_orders SET kind=? WHERE id=?',[$kind,$id]); notify_admin($id); reply(['id'=>$id]);
     }
     $id=filter_var($_GET['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
     if (!$id) fail('Некорректный номер заявки.');

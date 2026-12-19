@@ -19,6 +19,13 @@ function drawArrows(root){
 const header=document.querySelector('.site-header');
 if(header){
  const nav=header.querySelector('nav');nav.id='main-navigation';
+ const account=nav.querySelector('a[href="account"]');
+ if(account){
+  account.className='header-account';account.title='Личный кабинет';account.setAttribute('aria-label','Личный кабинет');
+  account.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c0-4 3-6 7.5-6s7.5 2 7.5 6"/></svg>';
+  header.insertBefore(account,header.querySelector('.header-action'));
+  if(location.pathname.endsWith('/account'))account.setAttribute('aria-current','page');
+ }
  const menu=document.createElement('button');menu.className='menu-toggle';menu.type='button';menu.setAttribute('aria-label','Открыть меню');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-controls',nav.id);menu.innerHTML='<i></i><i></i>';header.append(menu);
  const backdrop=document.createElement('button');backdrop.type='button';backdrop.className='menu-backdrop';backdrop.tabIndex=-1;backdrop.setAttribute('aria-label','Закрыть меню');header.after(backdrop);
  const setMenu=(open,returnFocus=false)=>{header.classList.toggle('menu-open',open);backdrop.classList.toggle('is-open',open);menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Закрыть меню':'Открыть меню');if(returnFocus)menu.focus()};
@@ -115,7 +122,7 @@ function addMessenger(title,url,label=title){
 addMessenger('Telegram','https://t.me/Elimorastudio');
 addMessenger('WhatsApp','https://wa.me/79377799350');
 const preferred=document.querySelector('#request [name="contact_method"]');
-addMessenger('MAX',preferred?'#request':'./?reply=max#request','Ответить мне в MAX');
+addMessenger('MAX',document.getElementById('consult-max')?'#consult-max':'./#consult-max','MAX: посмотреть способ связи');
 function chooseMax(){
  if(!preferred)return;
  preferred.value='max';
@@ -130,5 +137,12 @@ if(preferred){
  }
  if(new URLSearchParams(location.search).get('reply')==='max')addEventListener('load',()=>requestAnimationFrame(chooseMax),{once:true});
 }
+fetch('/cabinet/api.php?action=contact-links',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
+ if(!data?.max || !/^https:\/\/(?:www\.)?max\.ru\//i.test(data.max))return;
+ for(const a of [contactList.lastElementChild,messengerPanel.lastElementChild]){
+  a.href=data.max;a.target='_blank';a.rel='noopener noreferrer';
+  a.title='Написать в MAX';a.setAttribute('aria-label','Написать в MAX');
+ }
+}).catch(()=>{});
 document.addEventListener('click',event=>{if(!messenger.contains(event.target))messenger.open=false});
 messenger.addEventListener('keydown',event=>{if(event.key==='Escape'){messenger.open=false;messengerTitle.focus()}});
