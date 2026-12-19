@@ -108,6 +108,7 @@ try {
     }
     if ($action==='contact-links') {
         $max=(string)query("SELECT value FROM em_settings WHERE name='contact_max'")->fetchColumn();
+        if($max==='') $max='https://max.ru/u/f9LHodD0cOKe0LK1qXNs6h3EKKqDba-3A3o6RQoDWqePSlRaAmoFyRWhzqk';
         reply(['max'=>$max]);
     }
     if ($action==='lead-create') create_public_lead();
